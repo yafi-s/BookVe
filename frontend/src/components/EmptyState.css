@@ -1,0 +1,41 @@
+.empty-state {
+  text-align: center;
+  padding: var(--spacing-xl) 0;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.empty-state h2 {
+  margin: var(--spacing-xl) 0 var(--spacing-md);
+  color: var(--color-off-white);
+  font-size: 1.8rem;
+}
+
+.empty-state p {
+  color: var(--color-gray);
+  font-size: 1.1rem;
+  margin-bottom: var(--spacing-xl);
+}
+
+.empty-state-tips {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  text-align: left;
+  background: var(--color-dark-gray);
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(229, 56, 59, 0.2);
+}
+
+.tip {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  color: var(--color-light-gray);
+  font-size: 0.95rem;
+}
+
+.tip-icon {
+  font-size: 1.5rem;
+} 

@@ -1,0 +1,16 @@
+# BookVe Cron Jobs
+
+# Health check every 5 minutes
+*/5 * * * * cd /home/ec2-user/bookve && python3 monitoring/health_check.py >> /var/log/bookve/health_check.log 2>&1
+
+# Database backup daily at 2 AM
+0 2 * * * /home/ec2-user/bookve/scripts/backup.sh >> /var/log/bookve/backup.log 2>&1
+
+# Clean up Docker images weekly
+0 3 * * 0 docker image prune -af >> /var/log/bookve/docker_cleanup.log 2>&1
+
+# Restart containers weekly (optional, for memory cleanup)
+0 4 * * 0 cd /home/ec2-user/bookve && docker-compose -f docker-compose.prod.yml restart >> /var/log/bookve/restart.log 2>&1
+
+# Log rotation
+0 0 * * * /usr/sbin/logrotate /etc/logrotate.d/bookve >> /var/log/bookve/logrotate.log 2>&1 

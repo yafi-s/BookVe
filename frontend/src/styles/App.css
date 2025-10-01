@@ -1,0 +1,98 @@
+.App {
+  min-height: 100vh;
+  background-color: var(--color-black);
+  background-image: 
+    radial-gradient(circle at 20% 80%, var(--color-dark-red) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, var(--color-dark-gray) 0%, transparent 50%);
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Page transitions */
+.page-enter {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.page-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: all var(--transition-normal);
+}
+
+.page-exit {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.page-exit-active {
+  opacity: 0;
+  transform: translateY(-20px);
+  transition: all var(--transition-normal);
+}
+
+/* Utility classes */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-lg);
+}
+
+.text-gradient {
+  background: var(--gradient-progress);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.shadow-glow {
+  box-shadow: 0 4px 20px rgba(229, 56, 59, 0.3);
+}
+
+.hover-lift {
+  transition: transform var(--transition-fast);
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px);
+}
+
+/* Force stacking context for search */
+.search-bar-container {
+  position: relative;
+  z-index: 9999 !important;
+}
+
+.suggestions-dropdown {
+  position: absolute;
+  z-index: 99999 !important;
+  
+  /* Force it above everything */
+  transform: translateZ(999px);
+  will-change: transform;
+}
+
+/* Lower z-index for other elements */
+.recommend-button,
+.stat-card,
+.book-card {
+  position: relative;
+  z-index: 1;
+}
+
+.bookshelf-grid {
+  position: relative;
+  z-index: 1;
+}
+
+.book-card {
+  position: relative;
+  z-index: 2;
+}
+
+.bookshelf-container,
+.bookshelf-grid,
+.book-card {
+  position: relative;
+  z-index: 1 !important;
+} 

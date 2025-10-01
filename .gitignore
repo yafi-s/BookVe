@@ -1,33 +1,80 @@
-# Dependencies
-node_modules/
-__pycache__/
-*.py[cod]
-*$py.class
-
-# Environment variables
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-# IDE
-.vscode/
-.idea/
-
 # OS
 .DS_Store
 Thumbs.db
 
-# Logs
+# IDE/editor
+.vscode/
+.idea/
+*.iml
+
+# Logs & caches
 *.log
-npm-debug.log*
+logs/
+.cache/
+.pytest_cache/
+.mypy_cache/
+ruff_cache/
+.pyre/
 
-# Build outputs
-build/
-dist/
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
 *.egg-info/
+.eggs/
+htmlcov/
+.coverage*
+.tox/
+backend/.tmp_*.py
 
-# Coverage
-.coverage
-htmlcov/ 
+# Debug, test, and artifacts
+backend-debug/
+backend/test_*.py
+backend/tests/
+tests/
+*.coverage
+coverage.xml
+
+# SSL/keys and private material
+nginx/ssl/
+*.pem
+*.key
+*.crt
+*.pfx
+*.p12
+id_rsa
+id_rsa.pub
+*.keystore
+
+# Local data
+data/
+tmp/
+temp/
+
+# Virtual environments 
+venv/
+.venv/
+backend/venv/
+backend/.venv/
+
+# Node/Frontend
+frontend/node_modules/
+frontend/.npm/
+frontend/.cache/
+frontend/coverage/
+frontend/dist/
+frontend/build/
+
+# Maps 
+*.map
+
+# Environment & secrets
+.env
+.env.*.local
+backend/.env
+frontend/.env
+
+# Docker/local data 
+docker-data/

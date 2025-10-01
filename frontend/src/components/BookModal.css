@@ -1,0 +1,473 @@
+/* Full screen backdrop with blur */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The modal card */
+.book-modal {
+  position: relative;
+  background: var(--color-dark-gray);
+  border: 2px solid var(--color-red);
+  border-radius: var(--radius-lg);
+  width: 500px;
+  max-width: 90vw;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 60px rgba(229, 56, 59, 0.4);
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Delete button */
+.modal-delete {
+  position: absolute;
+  top: var(--spacing-md);
+  right: var(--spacing-md);
+  background: transparent;
+  border: none;
+  color: var(--color-gray);
+  cursor: pointer;
+  padding: var(--spacing-sm);
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+  z-index: 10;
+}
+
+.modal-delete:hover {
+  background: rgba(229, 56, 59, 0.2);
+  color: var(--color-light-red);
+  transform: scale(1.1);
+}
+
+/* Modal header */
+.modal-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+  padding: var(--spacing-xl);
+  padding-right: 60px; /* Space for delete button */
+  background: rgba(0, 0, 0, 0.3);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.modal-book-info {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+  width: 100%;
+}
+
+.modal-book-cover {
+  width: 60px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  flex-shrink: 0;
+}
+
+.modal-book-details {
+  flex: 1;
+  min-width: 0; /* Allows text truncation */
+}
+
+.modal-book-details h2 {
+  color: var(--color-off-white);
+  font-size: 1.3rem;
+  margin-bottom: var(--spacing-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.modal-author {
+  color: var(--color-gray);
+  font-size: 0.9rem;
+}
+
+.webnovel-badge {
+  display: inline-block;
+  margin-top: var(--spacing-xs);
+  padding: 2px 8px;
+  background: var(--color-red);
+  color: var(--color-white);
+  font-size: 0.75rem;
+  border-radius: var(--radius-sm);
+}
+
+.webnovel-badge.anilist-badge {
+  background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+  color: var(--color-white);
+  font-weight: 600;
+}
+
+/* Tabs */
+.modal-tabs {
+  display: flex;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.tab {
+  flex: 1;
+  padding: var(--spacing-md) var(--spacing-lg);
+  background: transparent;
+  border: none;
+  color: var(--color-gray);
+  cursor: pointer;
+  position: relative;
+  transition: all var(--transition-fast);
+  font-size: 1rem;
+}
+
+.tab:hover {
+  color: var(--color-off-white);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.tab.active {
+  color: var(--color-light-red);
+}
+
+.tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--gradient-progress);
+}
+
+/* Content area */
+.modal-content {
+  flex: 1;
+  padding: var(--spacing-xl);
+  overflow-y: auto;
+  min-height: 300px;
+}
+
+/* Progress tab */
+.progress-tab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+}
+
+.progress-section h3,
+.status-section h3 {
+  color: var(--color-off-white);
+  font-size: 1.1rem;
+  margin-bottom: var(--spacing-md);
+  font-weight: 600;
+}
+
+.progress-stats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--color-off-white);
+  font-size: 1rem;
+  margin-top: var(--spacing-md);
+}
+
+.progress-percentage {
+  color: var(--color-light-red);
+  font-weight: 600;
+}
+
+/* Status buttons */
+.status-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-sm);
+}
+
+.status-btn {
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-black);
+  border: 1px solid var(--color-red);
+  border-radius: var(--radius-md);
+  color: var(--color-gray);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.status-btn:hover {
+  background: rgba(229, 56, 59, 0.1);
+  color: var(--color-off-white);
+  transform: translateY(-1px);
+}
+
+.status-btn.active {
+  background: var(--gradient-progress);
+  color: var(--color-white);
+  border-color: transparent;
+}
+
+/* Notes tab */
+.notes-tab {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.no-notes {
+  color: var(--color-gray);
+  margin-bottom: var(--spacing-lg);
+}
+
+.loading-notes {
+  color: var(--color-gray);
+  text-align: center;
+  margin-bottom: var(--spacing-lg);
+  font-style: italic;
+}
+
+.notes-list {
+  max-height: 300px;
+  overflow-y: auto;
+  margin-bottom: var(--spacing-lg);
+  border: 1px solid rgba(229, 56, 59, 0.2);
+  border-radius: var(--radius-md);
+  background: var(--color-black);
+}
+
+.notes-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.notes-list::-webkit-scrollbar-track {
+  background: var(--color-black);
+}
+
+.notes-list::-webkit-scrollbar-thumb {
+  background: var(--color-red);
+  border-radius: 4px;
+}
+
+.notes-list::-webkit-scrollbar-thumb:hover {
+  background: var(--color-light-red);
+}
+
+.note-item {
+  position: relative;
+  padding: var(--spacing-md);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  transition: background-color var(--transition-fast);
+}
+
+.note-item:last-child {
+  border-bottom: none;
+}
+
+.note-item:hover {
+  background: rgba(229, 56, 59, 0.05);
+}
+
+.note-text {
+  color: var(--color-off-white);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  margin-bottom: var(--spacing-xs);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.note-date {
+  color: var(--color-gray);
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+.note-delete-btn {
+  position: absolute;
+  top: var(--spacing-sm);
+  right: var(--spacing-sm);
+  background: transparent;
+  border: none;
+  color: var(--color-gray);
+  cursor: pointer;
+  padding: var(--spacing-sm);
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+  opacity: 0;
+  font-size: inherit;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* If you need to target the SVG specifically */
+.note-delete-btn svg {
+  width: 100%;
+  height: 100%;
+  max-width: 20px;  /* Adjust based on your SVG size */
+  max-height: 20px; /* Adjust based on your SVG size */
+}
+
+.note-item:hover .note-delete-btn {
+  opacity: 1;
+}
+
+.note-delete-btn:hover {
+  background: rgba(229, 56, 59, 0.2);
+  color: var(--color-light-red);
+  transform: scale(1.1);
+}
+
+/* Improve notes input area */
+.note-input {
+  width: 100%;
+  min-height: 150px;
+  background: var(--color-black);
+  border: 1px solid var(--color-red);
+  border-radius: var(--radius-md);
+  color: var(--color-off-white);
+  padding: var(--spacing-lg);
+  font-size: 1rem;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.note-input:focus {
+  outline: none;
+  border-color: var(--color-light-red);
+}
+
+.add-note-btn {
+  align-self: flex-end;
+  margin-top: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  background: var(--gradient-progress);
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--color-white);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.add-note-btn:hover:not(:disabled) {
+  box-shadow: 0 2px 8px rgba(229, 56, 59, 0.4);
+}
+
+.add-note-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Footer */
+.modal-footer {
+  display: flex;
+  justify-content: center;
+  padding: var(--spacing-lg) var(--spacing-xl);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.save-btn {
+  padding: var(--spacing-sm) var(--spacing-xl);
+  background: var(--gradient-progress);
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--color-white);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  min-width: 150px;
+}
+
+.save-btn:hover {
+  box-shadow: 0 4px 16px rgba(229, 56, 59, 0.5);
+  transform: translateY(-1px);
+}
+
+/* Scrollbar */
+.modal-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.modal-content::-webkit-scrollbar-track {
+  background: var(--color-black);
+  border-radius: 4px;
+}
+
+.modal-content::-webkit-scrollbar-thumb {
+  background: var(--color-red);
+  border-radius: 4px;
+}
+
+.modal-content::-webkit-scrollbar-thumb:hover {
+  background: var(--color-light-red);
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .book-modal {
+    width: 95vw;
+    max-height: 95vh;
+  }
+
+  .modal-header {
+    padding: var(--spacing-lg);
+    padding-right: 50px;
+  }
+
+  .modal-book-info {
+    gap: var(--spacing-md);
+  }
+
+  .modal-book-cover {
+    width: 50px;
+    height: 75px;
+  }
+
+  .modal-book-details h2 {
+    font-size: 1.1rem;
+  }
+
+  .status-buttons {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-content {
+    padding: var(--spacing-lg);
+  }
+} 

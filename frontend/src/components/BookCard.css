@@ -1,0 +1,113 @@
+.book-card {
+  background: var(--color-dark-gray);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  position: relative;
+}
+
+.book-cover-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 128 / 190;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--color-dark-red), var(--color-black));
+}
+
+.book-cover-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+
+
+.book-cover-image.webnovel {
+  object-fit: contain;
+  background-color: #000;
+}
+
+.book-cover-placeholder {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gradient-progress);
+  font-size: 3rem;
+  font-weight: bold;
+  color: var(--color-white);
+}
+
+.book-status-badge {
+  position: absolute;
+  top: var(--spacing-sm);
+  right: var(--spacing-sm);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background: rgba(0, 0, 0, 0.8);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.book-status-badge[data-status="reading"] {
+  background: var(--color-red);
+  color: var(--color-white);
+}
+
+.book-status-badge[data-status="completed"] {
+  background: #4caf50;
+  color: var(--color-white);
+}
+
+.book-status-badge[data-status="to read"] {
+  background: var(--color-gray);
+  color: var(--color-white);
+}
+
+.book-info {
+  padding: var(--spacing-md);
+}
+
+.book-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-off-white);
+  margin-bottom: var(--spacing-xs);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.book-author {
+  font-size: 0.85rem;
+  color: var(--color-gray);
+  margin-bottom: var(--spacing-md);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.book-progress {
+  margin-top: var(--spacing-sm);
+}
+
+.progress-text {
+  display: block;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--color-gray);
+  margin-top: var(--spacing-xs);
+} 

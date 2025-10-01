@@ -1,0 +1,84 @@
+.bookshelf-container {
+  width: 100%;
+  animation: fadeIn 0.6s ease-out;
+}
+
+.bookshelf-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-xl);
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+}
+
+.filter-buttons {
+  display: flex;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-dark-gray);
+  border: 1px solid var(--color-red);
+  border-radius: var(--radius-md);
+  color: var(--color-gray);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  font-size: 0.9rem;
+}
+
+.filter-btn:hover {
+  background: rgba(229, 56, 59, 0.1);
+  color: var(--color-off-white);
+}
+
+.filter-btn.active {
+  background: var(--gradient-progress);
+  color: var(--color-white);
+  border-color: transparent;
+}
+
+.sort-select {
+  padding: var(--spacing-sm) var(--spacing-md);
+  padding-right: 2.2em; /* Add extra space for the dropdown arrow */
+  background: var(--color-dark-gray);
+  border: 1px solid var(--color-red);
+  border-radius: var(--radius-md);
+  color: var(--color-off-white);
+  cursor: pointer;
+  font-size: 0.9rem;
+  outline: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 6L8 10L12 6' stroke='%23b1a7a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.8em center;
+  background-size: 1.1em;
+}
+
+.sort-select option {
+  background: var(--color-dark-gray);
+}
+
+.bookshelf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--spacing-lg);
+  min-height: 200px;
+}
+
+@media (max-width: 768px) {
+  .bookshelf-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-buttons {
+    justify-content: center;
+  }
+
+  .sort-select {
+    width: 100%;
+  }
+}

@@ -1,0 +1,146 @@
+.progress-bar-container {
+  position: relative;
+  padding: 10px 0;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  position: relative;
+  cursor: pointer;
+  transition: height 0.2s ease;
+}
+
+.progress-bar.interactive:hover {
+  height: 10px;
+}
+
+.progress-bar.dragging {
+  height: 10px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--gradient-progress);
+  border-radius: 4px;
+  position: relative;
+  will-change: width;
+}
+
+/* Progress handle/thumb */
+.progress-handle {
+  position: absolute;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translate(-50%, -50%);
+  background: var(--gradient-progress);
+  border: 2px solid var(--color-white);
+  border-radius: 50%;
+  cursor: grab;
+  box-shadow: 0 2px 8px rgba(229, 56, 59, 0.4);
+  transition: all 0.2s ease;
+  z-index: 10;
+}
+
+.progress-handle:hover {
+  width: 24px;
+  height: 24px;
+  box-shadow: 0 4px 12px rgba(229, 56, 59, 0.6);
+}
+
+.progress-handle.dragging {
+  cursor: grabbing;
+  width: 24px;
+  height: 24px;
+  box-shadow: 0 4px 16px rgba(229, 56, 59, 0.8);
+}
+
+.handle-inner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 8px;
+  height: 8px;
+  background: var(--color-white);
+  border-radius: 50%;
+  opacity: 0.9;
+}
+
+/* Glow effect */
+.progress-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.4) 50%,
+    transparent 100%
+  );
+  animation: shimmer 2s infinite;
+}
+
+/* Shine effect */
+.progress-shine {
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.4) 50%,
+    transparent 100%
+  );
+  animation: shine 1s ease-out;
+  pointer-events: none;
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+@keyframes shine {
+  from {
+    left: -100%;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+/* Touch device support */
+@media (hover: none) {
+  .progress-handle {
+    width: 28px;
+    height: 28px;
+  }
+  
+  .progress-bar {
+    height: 10px;
+  }
+  
+  .progress-bar-container {
+    padding: 15px 0;
+  }
+}
+
+/* Prevent text selection while dragging */
+.progress-bar.dragging,
+.progress-bar.dragging * {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
