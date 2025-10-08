@@ -50,10 +50,27 @@ body {
   /* Hide scrollbar visually while keeping scroll functionality */
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* IE and Edge */
-} 
+  overflow-x: hidden; /* Hide horizontal scrollbar */
+}
 
-/* Chrome, Safari, Opera */
-body::-webkit-scrollbar {
-  width: 0;
-  height: 0;
+/* Hide scrollbars for all elements */
+* {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+/* Chrome, Safari, Opera - hide scrollbars for all elements */
+*::-webkit-scrollbar {
+  display: none;
+}
+
+/* Ensure html and body have no scrollbars */
+html, body {
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar, body::-webkit-scrollbar {
+  display: none;
 }
