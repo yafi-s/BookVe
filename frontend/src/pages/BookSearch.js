@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { animated, useSpring, useTransition } from '@react-spring/web';
-import toast from 'react-hot-toast';
 import './BookSearch.css';
 
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -50,11 +49,9 @@ const BookSearch = () => {
       const results = await apiService.searchBooks(query, searchType, true); // Include webnovels for consistency
       setSearchResults(results);
       
-      if (results.length === 0) {
-        toast.error('No books found. Try searching via ISBN, Author, or Title');
-      }
+      // silent on empty results
     } catch (error) {
-      toast.error('Search failed. Please try again.');
+      console.error('Search failed. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -74,23 +71,18 @@ const BookSearch = () => {
         author: book.author
       });
       
-      // Show success message
-      toast.success(
-        <div className="success-toast">
-          <span>Book Added!</span>
-        </div>
-      );
+      // no toast
       
       // Navigate to homepage and open modal there
       navigate('/', { state: { showBookModal: true, selectedBook: addedBook } });
     } catch (error) {
       console.error('Failed to add book:', error);
       if (error.response?.status === 401) {
-        toast.error('Session expired. Please refresh the page.');
+        console.error('Session expired. Please refresh the page.');
       } else if (error.response?.status === 400) {
-        toast.error('Book already in your library');
+        console.error('Book already in your library');
       } else {
-        toast.error('Failed to add book. Please try again.');
+        console.error('Failed to add book. Please try again.');
       }
     } finally {
       setAddingBookId(null);
@@ -113,8 +105,6 @@ const BookSearch = () => {
         // Book already exists, just open modal
         setSelectedBook(book);
         setShowModal(true);
-      } else {
-        toast.error('Failed to add book');
       }
     }
   };

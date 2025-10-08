@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { animated, useSpring } from '@react-spring/web';
-import toast from 'react-hot-toast';
 import './HomePage.css';
 
 // Components
@@ -47,7 +46,7 @@ const HomePage = () => {
         completed: data.completed_count
       });
     } catch (error) {
-      toast.error('Failed to load your books');
+      console.error('Failed to load your books', error);
     } finally {
       setLoading(false);
     }
@@ -61,11 +60,8 @@ const HomePage = () => {
     try {
       const updatedBook = await apiService.updateBookProgress(bookId, updateData);
       setBooks(books.map(book => book.id === bookId ? updatedBook : book));
-      toast.success('Progress updated!');
     } catch (error) {
-      console.error('Update failed:', error);
-      toast.error('Failed to update progress');
-      // Reload dashboard to sync with backend
+      console.error('Failed to update progress', error);
       loadDashboard();
     }
   };
@@ -73,24 +69,23 @@ const HomePage = () => {
   const handleBookDelete = async (bookId) => {
     try {
       await apiService.deleteBook(bookId);
-      setBooks(books.filter(book => book.id !== bookId));
-      toast.success('Book removed from library');
+      // Optimistically update local state + stats
+      const bookToDelete = books.find(b => b.id === bookId);
+      const nextBooks = books.filter(book => book.id !== bookId);
+      setBooks(nextBooks);
+      setStats(prev => ({
+        total: Math.max(0, prev.total - 1),
+        reading: Math.max(0, prev.reading - (bookToDelete?.status.toLowerCase() === 'reading' ? 1 : 0)),
+        completed: Math.max(0, prev.completed - (bookToDelete?.status.toLowerCase() === 'completed' ? 1 : 0))
+      }));
     } catch (error) {
-      toast.error('Failed to remove book');
+      console.error('Failed to remove book', error);
+      loadDashboard();
     }
   };
 
   const handleRecommendClick = () => {
-    if (books.length < 3) {
-      toast('📚 Add 3 books to tailor your recommendation!', {
-        icon: '💡',
-        style: {
-          background: 'var(--color-dark-gray)',
-          color: 'var(--color-off-white)',
-          border: '1px solid var(--color-red)',
-        },
-      });
-    } else {
+    if (books.length >= 3) {
       setShowRecommendations(true);
     }
   };
@@ -112,9 +107,9 @@ const HomePage = () => {
       setBookAddedTrigger(prev => prev + 1);
     } catch (error) {
       if (error.response?.status === 400) {
-        toast.error('Book already in your library');
+        console.error('Book already in your library');
       } else {
-        toast.error('Failed to add book');
+        console.error('Failed to add book');
       }
     }
   };

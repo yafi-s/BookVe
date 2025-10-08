@@ -47,4 +47,13 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* Hide scrollbar visually while keeping scroll functionality */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
 } 
+
+/* Chrome, Safari, Opera */
+body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}

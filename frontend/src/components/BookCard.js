@@ -19,7 +19,8 @@ const BookCard = ({ book, onUpdate, onDelete }) => {
     boxShadow: isHovered
       ? '0 12px 24px rgba(229, 56, 59, 0.3)'
       : '0 4px 12px rgba(0, 0, 0, 0.2)',
-    config: { tension: 2000, friction: 12, clamp: true }
+    immediate: (name) => name === 'transform' && isHovered,
+    config: { mass: 0.3, tension: 1500, friction: 18, clamp: true }
   });
 
   const handleProgressUpdate = (newProgress) => {

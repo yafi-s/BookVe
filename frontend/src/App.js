@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { Toaster } from 'react-hot-toast';
 import './styles/globals.css';
 import './styles/App.css';
 
@@ -38,17 +37,7 @@ function App() {
   return (
     <Router>
       <div className="App">
-        <Toaster
-          position="top-center"
-          toastOptions={{
-            duration: 4000,
-            style: {
-              background: 'var(--color-dark-gray)',
-              color: 'var(--color-off-white)',
-              border: '1px solid var(--color-red)',
-            },
-          }}
-        />
+        {/** Notifications removed per request */}
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/search" element={<BookSearch />} />

@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom';
 import { animated, useSpring } from '@react-spring/web';
-import toast from 'react-hot-toast';
 import './BookModal.css';
 
 import ProgressBar from './ProgressBar';
@@ -72,7 +71,7 @@ const BookModal = ({ book, onClose, onUpdate, onDelete }) => {
         pages_read: tempProgress,
         status: tempStatus 
       });
-      toast.success('Changes saved!', { id: 'save-success' });
+      // no toast
     }
     onClose();
   };
@@ -95,9 +94,8 @@ const BookModal = ({ book, onClose, onUpdate, onDelete }) => {
       const noteResponse = await apiService.addNote(book.id, newNote);
       setNotes([...notes, noteResponse]);
       setNewNote('');
-      toast.success('Note added!');
     } catch (error) {
-      toast.error('Failed to add note');
+      console.error('Failed to add note');
     } finally {
       setIsAddingNote(false);
     }
@@ -115,9 +113,8 @@ const BookModal = ({ book, onClose, onUpdate, onDelete }) => {
     try {
       await apiService.deleteNote(book.id, noteId);
       setNotes(notes.filter((n) => n.note_id !== noteId));
-      toast.success('Note deleted!');
     } catch (error) {
-      toast.error('Failed to delete note');
+      console.error('Failed to delete note');
     }
   };
 
