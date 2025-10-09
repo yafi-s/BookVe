@@ -11,7 +11,8 @@
     "@react-spring/web": "^9.7.3",
     "framer-motion": "^10.16.4",
     "@emotion/react": "^11.11.1",
-    "@emotion/styled": "^11.11.0"
+    "@emotion/styled": "^11.11.0",
+    "three": "^0.158.0"
   },
   "scripts": {
     "start": "react-scripts start",
