@@ -154,7 +154,7 @@ async def cache_book_metadata(db, book_data: dict):
     book_data_copy["_id"] = book_data_copy.pop("isbn")
     book_data_copy["last_api_update"] = datetime.utcnow()
     if book_data_copy.get("source") == "novgo_scrape":
-        book_data_copy["ttl_days"] = 1
+        book_data_copy["ttl_days"] = 30
     else:
         book_data_copy["ttl_days"] = settings.CACHE_TTL_DAYS
     await db.global_book_metadata.update_one(
