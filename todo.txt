@@ -1,0 +1,7 @@
+BookVe Recommendations (LLM-backed, no LLM text returned)
+- Define API contract for recommendations (request: user library + metadata, response: 3 book cards).
+- Build preference profile from statuses (reading/completed/want) with weighted signals.
+- Index catalog embeddings (local LLM + vector store) and set up retrieval + rerank pipeline.
+- Enforce structured output to return only book IDs; hydrate full card data server-side.
+- Add caching + fallback routing (local LLM -> GPT nano/mini) with timeout handling.
+- Add tracking hooks for feedback (click/save) to tune weights over time.

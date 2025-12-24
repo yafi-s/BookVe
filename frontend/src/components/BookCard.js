@@ -76,10 +76,6 @@ const BookCard = ({ book, onUpdate, onDelete }) => {
                   <span>{book.book_metadata.title.charAt(0)}</span>
                 </div>
               )}
-              
-              <div className="book-status-badge" data-status={book.status.toLowerCase()}>
-                {book.status}
-              </div>
             </div>
 
             <div className="book-info">
@@ -101,6 +97,10 @@ const BookCard = ({ book, onUpdate, onDelete }) => {
             </div>
           </div>
         </div>
+        <div className="book-status-badge" data-status={book.status.toLowerCase()}>
+          {book.status}
+        </div>
+        <div className="book-card__border" aria-hidden="true" />
       </animated.div>
 
       {showModal && (

@@ -134,7 +134,7 @@ const HomePage = () => {
             </div>
             <p className="hero__eyebrow">Celestial reading atlas</p>
             <h1 className="hero__headline">
-              <span className="hero__headline-accent">Discover stories that match your orbit.</span>
+              <span className="hero__headline-accent">Discover stories that match your orbit</span>
             </h1>
           </div>
 

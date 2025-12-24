@@ -78,15 +78,40 @@
 }
 
 .book-card__float {
+  position: relative;
   transform: translateY(0);
   animation: shelfFloat 14s ease-in-out infinite;
   will-change: transform;
 }
 
 .book-card__inner {
+  position: relative;
   transform: translateY(0) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
   transition: transform var(--transition-fast);
   transform-style: preserve-3d;
+}
+
+.book-card__border {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  border: 1px solid rgba(212, 166, 93, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(255, 234, 205, 0.28);
+  background:
+    radial-gradient(circle at 12px 12px, rgba(255, 220, 180, 0.65) 0 2px, transparent 3px),
+    radial-gradient(circle at calc(100% - 12px) 12px, rgba(255, 220, 180, 0.65) 0 2px, transparent 3px),
+    radial-gradient(circle at 12px calc(100% - 12px), rgba(255, 220, 180, 0.65) 0 2px, transparent 3px),
+    radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), rgba(255, 220, 180, 0.65) 0 2px, transparent 3px),
+    radial-gradient(circle at 50% 6px, rgba(255, 220, 180, 0.6) 0 1.6px, transparent 3px),
+    radial-gradient(circle at 50% calc(100% - 6px), rgba(255, 220, 180, 0.6) 0 1.6px, transparent 3px);
+  opacity: 1;
+  pointer-events: none;
+  z-index: 6;
+  transition: border-color var(--transition-fast);
+}
+
+.book-card:hover .book-card__border {
+  border-color: rgba(255, 220, 180, 1);
 }
 
 .book-cover-container {
@@ -139,6 +164,8 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
   border: 1px solid rgba(255, 255, 255, 0.12);
+  z-index: 7;
+  pointer-events: none;
 }
 
 .book-status-badge[data-status="reading"] {
@@ -172,6 +199,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   line-height: 1.35;
+  min-height: calc(1.35em * 2);
 }
 
 .book-author {
@@ -181,6 +209,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-height: 1em;
 }
 
 .book-progress {

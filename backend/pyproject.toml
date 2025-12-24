@@ -18,6 +18,10 @@ httpx = "^0.25.0"
 python-multipart = "^0.0.6"
 beautifulsoup4 = "^4.12.2"
 cloudscraper = "^1.2.71"
+langchain = "^0.2.14"
+langchain-community = "^0.2.12"
+langchain-openai = "^0.1.21"
+faiss-cpu = "^1.8.0"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^7.4.3"
