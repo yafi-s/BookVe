@@ -10,20 +10,20 @@ const AnimatedBookIcon = ({ autoPlay = false, size = 40, trigger = false }) => {
       setIsAnimating(true);
       const timer = setTimeout(() => {
         setIsAnimating(false);
-      }, 1500);
+      }, 2200);
       return () => clearTimeout(timer);
     }
   }, [autoPlay, trigger]);
 
   const bookAnimation = useSpring({
     transform: isAnimating ? 'rotateY(-30deg)' : 'rotateY(0deg)',
-    config: { tension: 200, friction: 25 }
+    config: { tension: 180, friction: 28 }
   });
 
   const pagesAnimation = useSpring({
     opacity: isAnimating ? 1 : 0,
     transform: isAnimating ? 'translateX(5px)' : 'translateX(0px)',
-    config: { tension: 180, friction: 20 }
+    config: { tension: 160, friction: 24 }
   });
 
   return (

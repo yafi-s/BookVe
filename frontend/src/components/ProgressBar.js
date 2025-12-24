@@ -28,21 +28,21 @@ const ProgressBar = ({ progress, onProgressChange, interactive = true, triggerSh
   const progressAnimation = useSpring({
     width: `${localProgress}%`,
     immediate: isDragging, // This makes it update immediately when dragging
-    config: { tension: 200, friction: 30 }
+    config: { tension: 180, friction: 28 }
   });
 
   const handleAnimation = useSpring({
     left: `${localProgress}%`,
     immediate: isDragging,
-    config: { tension: 200, friction: 30 }
+    config: { tension: 180, friction: 28 }
   });
 
   const glowAnimation = useSpring({
     opacity: isDragging ? 1 : 0.7,
     boxShadow: isDragging
-      ? '0 0 20px rgba(229, 56, 59, 0.8)'
-      : '0 0 10px rgba(229, 56, 59, 0.4)',
-    config: { tension: 300, friction: 20 }
+      ? '0 0 16px rgba(105, 147, 221, 0.24)'
+      : '0 0 10px rgba(105, 147, 221, 0.14)',
+    config: { tension: 240, friction: 26 }
   });
 
   const handleProgressUpdate = (event) => {

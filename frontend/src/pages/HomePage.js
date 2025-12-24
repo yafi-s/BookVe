@@ -28,7 +28,7 @@ const HomePage = () => {
   const pageAnimation = useSpring({
     from: { opacity: 0, transform: 'translateY(30px)' },
     to: { opacity: 1, transform: 'translateY(0px)' },
-    config: { tension: 280, friction: 60 }
+    config: { tension: 220, friction: 30 }
   });
 
   useEffect(() => {
@@ -126,48 +126,66 @@ const HomePage = () => {
   return (
     <animated.div style={pageAnimation} className="home-page">
       <div className="container">
-        <header className="home-header">
-          <h1 className="app-title">
-            <AnimatedBookIcon size={50} autoPlay trigger={bookAddedTrigger} />
-            <span className="text-gradient">BookVe</span>
-          </h1>
-          <p className="app-subtitle">Track your reading journey</p>
-        </header>
+        <section className="hero">
+          <div className="hero__text">
+            <div className="hero__brand">
+              <AnimatedBookIcon size={56} autoPlay trigger={bookAddedTrigger} />
+              <span className="hero__brand-name text-gradient">BookVe</span>
+            </div>
+            <p className="hero__eyebrow">Celestial reading atlas</p>
+            <h1 className="hero__headline">
+              <span className="hero__headline-accent">Discover stories that match your orbit.</span>
+            </h1>
+          </div>
 
-        <div className="search-section">
-          <SearchBar 
-            onSearch={handleSearch} 
-            onBookSelect={handleBookSelect}
-          />
-          <div className="recommend-button-container">
-            <RecommendButton onClick={handleRecommendClick} />
-          </div>
-        </div>
+          <div className="hero__panel">
+            <div className="hero__search">
+              <SearchBar
+                onSearch={handleSearch}
+                onBookSelect={handleBookSelect}
+              />
+              <div className="hero__actions">
+                <RecommendButton onClick={handleRecommendClick} />
+              </div>
+            </div>
 
-        <div className="stats-row">
-          <div className="stat-card">
-            <h3>{stats.total}</h3>
-            <p>Total Books</p>
+            <div className="stats-row">
+              <div className="stat-card">
+                <h3>{stats.total}</h3>
+                <p>Total Books</p>
+              </div>
+              <div className="stat-card">
+                <h3>{stats.reading}</h3>
+                <p>Currently Reading</p>
+              </div>
+              <div className="stat-card">
+                <h3>{stats.completed}</h3>
+                <p>Completed</p>
+              </div>
+            </div>
           </div>
-          <div className="stat-card">
-            <h3>{stats.reading}</h3>
-            <p>Currently Reading</p>
-          </div>
-          <div className="stat-card">
-            <h3>{stats.completed}</h3>
-            <p>Completed</p>
-          </div>
-        </div>
+        </section>
 
-        {loading ? (
-          <LoadingSpinner />
-        ) : (
-          <BookShelf
-            books={books}
-            onUpdateBook={handleBookUpdate}
-            onDeleteBook={handleBookDelete}
-          />
-        )}
+        <div className="section-divider" aria-hidden="true" />
+
+        <section className="library-section">
+          <div className="section-header">
+            <div>
+              <h2>Your Library</h2>
+              <p className="section-subtitle">Sort, filter, and keep every story in its perfect place.</p>
+            </div>
+          </div>
+
+          {loading ? (
+            <LoadingSpinner />
+          ) : (
+            <BookShelf
+              books={books}
+              onUpdateBook={handleBookUpdate}
+              onDeleteBook={handleBookDelete}
+            />
+          )}
+        </section>
 
         {showAddBookModal && selectedBook && (
           <BookModal

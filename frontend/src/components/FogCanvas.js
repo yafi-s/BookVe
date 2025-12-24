@@ -3,7 +3,7 @@ import * as THREE from "three";
 
 const FOG_CONFIG = {
   puffCount: 18,
-  baseOpacity: 0.78,
+  baseOpacity: 0.6,
   minScale: 0.55,
   maxScale: 1.7,
   minSpeed: 5,
@@ -23,10 +23,10 @@ const createFogTexture = () => {
     const centerX = size / 2 + offsetX;
     const centerY = size / 2 + offsetY;
     const gradient = ctx.createRadialGradient(centerX, centerY, radius * 0.08, centerX, centerY, radius);
-    gradient.addColorStop(0, `rgba(128, 130, 138, ${opacity})`);
-    gradient.addColorStop(0.35, `rgba(78, 80, 88, ${opacity * 0.92})`);
-    gradient.addColorStop(0.7, `rgba(36, 38, 42, ${opacity * 0.68})`);
-    gradient.addColorStop(1, "rgba(10, 10, 12, 0)");
+    gradient.addColorStop(0, `rgba(122, 150, 192, ${opacity})`);
+    gradient.addColorStop(0.35, `rgba(78, 108, 156, ${opacity * 0.92})`);
+    gradient.addColorStop(0.7, `rgba(32, 40, 62, ${opacity * 0.68})`);
+    gradient.addColorStop(1, "rgba(8, 10, 20, 0)");
 
     ctx.globalCompositeOperation = "lighter";
     ctx.fillStyle = gradient;
@@ -79,7 +79,7 @@ const FogCanvas = () => {
           opacity: FOG_CONFIG.baseOpacity,
           depthWrite: false,
           depthTest: false,
-          color: new THREE.Color(0.46, 0.48, 0.52)
+          color: new THREE.Color(0.28, 0.42, 0.58)
         })
       );
 

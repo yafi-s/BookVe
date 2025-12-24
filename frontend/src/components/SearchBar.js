@@ -16,8 +16,9 @@ const SearchBar = ({ onSearch, onBookSelect }) => {
 
   // Animation for search bar
   const searchBarAnimation = useSpring({
-    scale: showSuggestions ? 1.02 : 1,
-    config: { tension: 300, friction: 20 }
+    scale: isFocused ? 1.035 : showSuggestions ? 1.01 : 1,
+    opacity: isFocused ? 1 : 0.98,
+    config: { tension: 90, friction: 32, mass: 1.1 }
   });
 
   // Detect search type from query (fallback to 'all' so Google results appear)
@@ -107,6 +108,11 @@ const SearchBar = ({ onSearch, onBookSelect }) => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    document.body.classList.toggle('search-focused', isFocused);
+    return () => document.body.classList.remove('search-focused');
+  }, [isFocused]);
+
   const getSourceBadge = (book) => {
     if (book.source === 'anilist') {
       return <span className="webnovel-badge anilist-badge">Light Novel</span>;
@@ -122,8 +128,13 @@ const SearchBar = ({ onSearch, onBookSelect }) => {
   return (
     <animated.div 
       ref={searchRef}
-      style={{ transform: searchBarAnimation.scale.to(s => `scale(${s})`) }}
-      className="search-bar-container"
+      style={{
+        opacity: searchBarAnimation.opacity,
+        transform: searchBarAnimation.scale.to(s =>
+          isFocused ? `translate3d(-50%, -50%, 0) scale(${s})` : `translate3d(0, 0, 0) scale(${s})`
+        )
+      }}
+      className={`search-bar-container${isFocused ? ' search-bar-container--focused' : ''}`}
     >
       <form onSubmit={handleSubmit} className="search-form">
         <input

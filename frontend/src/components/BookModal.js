@@ -43,7 +43,7 @@ const BookModal = ({ book, onClose, onUpdate, onDelete }) => {
   const modalAnimation = useSpring({
     from: { opacity: 0, transform: 'scale(0.9)' },
     to: { opacity: 1, transform: 'scale(1)' },
-    config: { tension: 300, friction: 30 }
+    config: { tension: 240, friction: 28 }
   });
 
   // Prevent body scroll when modal is open

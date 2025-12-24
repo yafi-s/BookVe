@@ -169,7 +169,7 @@ const AnimatedBookCard = React.forwardRef(({ book, onUpdateBook, onDeleteBook },
   const fadeIn = useSpring({
     from: { opacity: 0, scale: 0.9 },
     to: { opacity: 1, scale: 1 },
-    config: { tension: 200, friction: 25 },
+    config: { tension: 180, friction: 26 },
     onRest: () => setIsNew(false)
   });
 

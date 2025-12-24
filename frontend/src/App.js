@@ -7,7 +7,7 @@ import './styles/App.css';
 import HomePage from './pages/HomePage';
 import BookSearch from './pages/BookSearch';
 import LoadingSpinner from './components/LoadingSpinner';
-import FogCanvas from './components/FogCanvas';
+import CursorTrailCanvas from './components/CursorTrailCanvas';
 
 // Services
 import { sessionService } from './services/sessionService';
@@ -56,12 +56,10 @@ function App() {
     <Router>
       <div className="App">
         <div className="App__background" aria-hidden="true">
-          <div className="fog-layer fog-layer--one" />
-          <div className="fog-layer fog-layer--two" />
-          <div className="fog-layer fog-layer--three" />
-          <div className="ground-fog ground-fog--left" />
-          <div className="ground-fog ground-fog--right" />
-          <FogCanvas />
+          <div className="starfield starfield--base" />
+          <div className="starfield starfield--dense" />
+          <div className="starfield starfield--spark" />
+          <div className="bokeh-layer" />
           {candleLights.map((config, index) => (
             <div
               key={`ambient-light-${index}`}
@@ -78,6 +76,7 @@ function App() {
             />
           ))}
         </div>
+        <CursorTrailCanvas />
         <div className="App__content">
           {/** Notifications removed per request */}
           <Routes>

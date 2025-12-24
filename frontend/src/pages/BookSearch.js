@@ -25,7 +25,7 @@ const BookSearch = () => {
   const pageAnimation = useSpring({
     from: { opacity: 0, transform: 'translateY(30px)' },
     to: { opacity: 1, transform: 'translateY(0px)' },
-    config: { tension: 280, friction: 60 }
+    config: { tension: 220, friction: 30 }
   });
 
   // Results animation
@@ -34,7 +34,8 @@ const BookSearch = () => {
     from: { opacity: 0, transform: 'translateY(20px)' },
     enter: { opacity: 1, transform: 'translateY(0px)' },
     leave: { opacity: 0, transform: 'translateY(-20px)' },
-    trail: 50
+    trail: 60,
+    config: { tension: 200, friction: 26 }
   });
 
   useEffect(() => {
@@ -161,17 +162,23 @@ const BookSearch = () => {
   return (
     <animated.div style={pageAnimation} className="search-page">
       <div className="container">
-        <header className="search-header">
+        <header className="search-hero">
           <button onClick={() => navigate('/')} className="back-button">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
               <path d="M19 12H5M5 12l7 7m-7-7l7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
             Back to Library
           </button>
-          <h1>Search Books</h1>
+          <div className="search-hero__text">
+            <p className="search-hero__eyebrow">Explore the cosmos</p>
+            <h1>Find your next chapter</h1>
+            <p className="search-hero__subtitle">
+              Search titles, authors, or genres and let BookVe map the stars.
+            </p>
+          </div>
         </header>
 
-        <div className="search-section">
+        <div className="search-panel">
           <SearchBar onSearch={handleSearch} onBookSelect={handleBookClick} />
         </div>
 
