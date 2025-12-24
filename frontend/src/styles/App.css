@@ -133,6 +133,200 @@
   animation: bokehFloat 110s ease-in-out infinite;
 }
 
+.celestial-moon {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  top: 9%;
+  left: 6%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 248, 236, 0.95) 0%, rgba(212, 166, 93, 0.85) 55%, rgba(212, 166, 93, 0.35) 100%);
+  box-shadow: 0 0 18px rgba(212, 166, 93, 0.25), 0 0 38px rgba(212, 166, 93, 0.12);
+  opacity: 0.85;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  z-index: 1;
+  animation: moonFloat 140s ease-in-out infinite;
+}
+
+.celestial-moon::before {
+  content: "";
+  position: absolute;
+  width: 92%;
+  height: 92%;
+  top: 6%;
+  left: 26%;
+  border-radius: 50%;
+  background: rgba(21, 20, 47, 0.96);
+}
+
+.celestial-moon::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 166, 93, 0.26);
+  opacity: 0.6;
+  transform: rotate(-12deg);
+}
+
+.orbit-lines {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.2px solid rgba(255, 230, 198, 0.6);
+  opacity: 0.7;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  z-index: 1;
+  transform: rotate(var(--orbit-tilt, -8deg));
+  animation: orbitDrift 120s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 14px rgba(255, 230, 198, 0.22));
+}
+
+.orbit-lines::before {
+  content: "";
+  position: absolute;
+  inset: 10%;
+  border-radius: 50%;
+  border: 1px dashed rgba(170, 205, 255, 0.55);
+  opacity: 0.75;
+}
+
+.orbit-lines::after {
+  content: "";
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 216, 168, 0.5);
+  opacity: 0.7;
+}
+
+.orbit-lines--left {
+  width: 520px;
+  height: 520px;
+  top: -140px;
+  left: -220px;
+  --orbit-tilt: -12deg;
+}
+
+.orbit-lines--right {
+  width: 680px;
+  height: 680px;
+  bottom: -260px;
+  right: -240px;
+  --orbit-tilt: 16deg;
+  opacity: 0.4;
+  animation-duration: 150s;
+}
+
+.geometry-glyph {
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  border: 1px solid rgba(170, 205, 255, 0.5);
+  opacity: 0.7;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  z-index: 1;
+  transform: rotate(var(--geometry-tilt, -8deg));
+  animation: geometryDrift 160s ease-in-out infinite;
+}
+
+.geometry-glyph::before {
+  content: "";
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 216, 168, 0.52);
+  opacity: 0.85;
+}
+
+.geometry-glyph::after {
+  content: "";
+  position: absolute;
+  width: 88px;
+  height: 1px;
+  background: rgba(255, 216, 168, 0.62);
+  top: 30%;
+  left: 8%;
+  transform: rotate(22deg);
+  box-shadow:
+    34px 44px 0 0 rgba(170, 205, 255, 0.5),
+    -10px 70px 0 0 rgba(255, 216, 168, 0.5);
+  opacity: 0.9;
+}
+
+.geometry-glyph--left {
+  bottom: 10%;
+  left: 10%;
+  --geometry-tilt: -10deg;
+}
+
+.geometry-glyph--right {
+  top: 22%;
+  right: 18%;
+  width: 150px;
+  height: 150px;
+  opacity: 0.45;
+  animation-delay: -30s;
+  --geometry-tilt: 6deg;
+}
+
+.constellation {
+  position: absolute;
+  width: 260px;
+  height: 170px;
+  z-index: 1;
+  opacity: 0.7;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: constellationDrift 140s ease-in-out infinite;
+  filter: drop-shadow(0 0 12px rgba(212, 166, 93, 0.14));
+  transform: rotate(var(--constellation-tilt, -2deg));
+}
+
+.constellation::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(2px 2px at 12% 32%, rgba(255, 248, 236, 0.9) 0%, transparent 70%),
+    radial-gradient(2px 2px at 38% 18%, rgba(212, 166, 93, 0.8) 0%, transparent 70%),
+    radial-gradient(2px 2px at 64% 36%, rgba(105, 147, 221, 0.7) 0%, transparent 70%),
+    radial-gradient(2px 2px at 82% 70%, rgba(255, 248, 236, 0.8) 0%, transparent 70%),
+    radial-gradient(2px 2px at 46% 82%, rgba(212, 166, 93, 0.7) 0%, transparent 70%);
+}
+
+.constellation::after {
+  content: "";
+  position: absolute;
+  width: 96px;
+  height: 1px;
+  background: rgba(212, 166, 93, 0.32);
+  top: 30%;
+  left: 16%;
+  transform: rotate(18deg);
+  box-shadow:
+    34px 20px 0 0 rgba(105, 147, 221, 0.32),
+    -8px 60px 0 0 rgba(212, 166, 93, 0.28);
+  opacity: 0.8;
+}
+
+.constellation--top {
+  top: 10%;
+  right: 12%;
+  --constellation-tilt: -6deg;
+}
+
+.constellation--right {
+  top: 48%;
+  right: 6%;
+  opacity: 0.55;
+  animation-delay: -20s;
+  --constellation-tilt: 10deg;
+}
+
 .candle-glow {
   position: absolute;
   left: var(--glow-left, auto);
@@ -321,11 +515,75 @@
   }
 }
 
+@keyframes orbitDrift {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(var(--orbit-tilt, -8deg));
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(2.4%, -1.2%, 0) rotate(calc(var(--orbit-tilt, -8deg) + 3deg));
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(-2%, 1.2%, 0) rotate(var(--orbit-tilt, -8deg));
+    opacity: 0.5;
+  }
+}
+
+@keyframes moonFloat {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate3d(2%, -1.6%, 0);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(-1.4%, 1.4%, 0);
+    opacity: 0.82;
+  }
+}
+
+@keyframes geometryDrift {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(var(--geometry-tilt, -8deg));
+    opacity: 0.48;
+  }
+  50% {
+    transform: translate3d(-2%, 1.4%, 0) rotate(calc(var(--geometry-tilt, -8deg) + 4deg));
+    opacity: 0.64;
+  }
+  100% {
+    transform: translate3d(1.6%, -1.6%, 0) rotate(calc(var(--geometry-tilt, -8deg) - 2deg));
+    opacity: 0.52;
+  }
+}
+
+@keyframes constellationDrift {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(var(--constellation-tilt, -2deg));
+    opacity: 0.58;
+  }
+  50% {
+    transform: translate3d(-1.4%, 1.2%, 0) rotate(calc(var(--constellation-tilt, -2deg) + 4deg));
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(1.2%, -1.2%, 0) rotate(calc(var(--constellation-tilt, -2deg) + 1deg));
+    opacity: 0.66;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .App__background::before,
   .App__background::after,
   .starfield,
   .bokeh-layer,
+  .celestial-moon,
+  .orbit-lines,
+  .geometry-glyph,
+  .constellation,
   .candle-glow,
   .candle-glow::before,
   .candle-glow::after {

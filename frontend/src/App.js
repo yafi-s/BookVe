@@ -60,6 +60,13 @@ function App() {
           <div className="starfield starfield--dense" />
           <div className="starfield starfield--spark" />
           <div className="bokeh-layer" />
+          <div className="celestial-moon" />
+          <div className="orbit-lines orbit-lines--left" />
+          <div className="orbit-lines orbit-lines--right" />
+          <div className="geometry-glyph geometry-glyph--left" />
+          <div className="geometry-glyph geometry-glyph--right" />
+          <div className="constellation constellation--top" />
+          <div className="constellation constellation--right" />
           {candleLights.map((config, index) => (
             <div
               key={`ambient-light-${index}`}
