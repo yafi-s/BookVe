@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { animated, useSpring } from '@react-spring/web';
 import './BookModal.css';
@@ -15,9 +15,11 @@ const BookModal = ({ book, onClose, onUpdate, onDelete }) => {
   const [newNote, setNewNote] = useState('');
   const [isAddingNote, setIsAddingNote] = useState(false);
   const [isLoadingNotes, setIsLoadingNotes] = useState(false);
+  const backdropMouseDown = useRef(null);
+  const totalPages = book.book_metadata.total_pages || 0;
 
-  const progress = book.book_metadata.total_pages > 0
-    ? (tempProgress / book.book_metadata.total_pages) * 100
+  const progress = totalPages > 0
+    ? (tempProgress / totalPages) * 100
     : 0;
 
   // Load notes when modal opens
@@ -55,13 +57,31 @@ const BookModal = ({ book, onClose, onUpdate, onDelete }) => {
   }, []);
 
   const handleProgressUpdate = (newProgress) => {
-    const newPagesRead = Math.round((newProgress / 100) * book.book_metadata.total_pages);
+    const newPagesRead = Math.floor((newProgress / 100) * totalPages);
     setTempProgress(newPagesRead);
+    if (totalPages > 0) {
+      if (newPagesRead <= 0) {
+        setTempStatus('To Read');
+      } else if (newPagesRead >= totalPages) {
+        setTempStatus('Completed');
+      } else {
+        setTempStatus('Reading');
+      }
+    }
     setHasChanges(true);
   };
 
   const handleStatusChange = (newStatus) => {
     setTempStatus(newStatus);
+    if (totalPages > 0) {
+      if (newStatus === 'Completed') {
+        setTempProgress(totalPages);
+      } else if (newStatus === 'To Read') {
+        setTempProgress(0);
+      } else {
+        setTempProgress(Math.min(Math.max(1, tempProgress), totalPages - 1));
+      }
+    }
     setHasChanges(true);
   };
 
@@ -80,8 +100,22 @@ const BookModal = ({ book, onClose, onUpdate, onDelete }) => {
     onClose();
   };
 
-  const handleBackdropClick = (e) => {
-    if (e.target === e.currentTarget) {
+  const handleBackdropMouseDown = (e) => {
+    if (e.target !== e.currentTarget) return;
+    backdropMouseDown.current = {
+      time: Date.now(),
+      x: e.clientX,
+      y: e.clientY
+    };
+  };
+
+  const handleBackdropMouseUp = (e) => {
+    if (e.target !== e.currentTarget || !backdropMouseDown.current) return;
+    const { time, x, y } = backdropMouseDown.current;
+    backdropMouseDown.current = null;
+    const elapsed = Date.now() - time;
+    const moved = Math.hypot(e.clientX - x, e.clientY - y);
+    if (elapsed < 200 && moved < 6) {
       handleCancel();
     }
   };
@@ -119,7 +153,11 @@ const BookModal = ({ book, onClose, onUpdate, onDelete }) => {
   };
 
   const modalContent = (
-    <div className="modal-backdrop" onClick={handleBackdropClick}>
+    <div
+      className="modal-backdrop"
+      onMouseDown={handleBackdropMouseDown}
+      onMouseUp={handleBackdropMouseUp}
+    >
       <animated.div className="book-modal" style={modalAnimation} onClick={e => e.stopPropagation()}>
         <button className="modal-delete" onClick={handleDelete} title="Delete book">
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
@@ -175,8 +213,8 @@ const BookModal = ({ book, onClose, onUpdate, onDelete }) => {
                   onProgressChange={handleProgressUpdate}
                 />
                 <div className="progress-stats">
-                  <span>{tempProgress}/{book.book_metadata.total_pages} pages</span>
-                  <span className="progress-percentage">{Math.round(progress)}% Complete</span>
+                  <span>{tempProgress}/{totalPages} pages</span>
+                  <span className="progress-percentage">{Math.floor(progress)}% Complete</span>
                 </div>
               </div>
 
