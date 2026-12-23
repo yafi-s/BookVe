@@ -1,46 +1,45 @@
 import { Link } from 'wouter';
-import type { CSSProperties } from 'react';
 import type { ShelfBook } from '../client/types';
-import { clothVars } from '../lib/cloth';
 import { fractionRead, STATUS_LABEL } from '../lib/progress';
+import { Cover } from './Cover';
+import { Meter } from './Meter';
 
 export function ShelfTable({ entries }: { entries: ShelfBook[] }) {
   return (
-    <div className="page">
-      <table className="table">
-        <caption className="sr-only">Books on your shelf</caption>
-        <thead>
-          <tr>
-            <th scope="col">Title</th>
-            <th scope="col">Status</th>
-            <th scope="col">Read</th>
-            <th scope="col" className="num">Pages</th>
-            <th scope="col" className="num">Notes</th>
-          </tr>
-        </thead>
-        <tbody>
-          {entries.map((e) => {
-            const read = fractionRead(e);
-            return (
-              <tr key={e.id} style={clothVars(e.book) as CSSProperties}>
-                <th scope="row">
-                  <Link href={`/book/${e.id}`}>{e.book.title}</Link>
-                  <span className="by">{e.book.author}</span>
-                </th>
-                <td>{STATUS_LABEL[e.status]}</td>
-                <td className="table-read">
-                  <span className="meter" aria-hidden="true">
-                    <span style={{ width: `${(read ?? 0) * 100}%` }} />
+    <table className="table">
+      <caption className="sr-only">Books on your shelf</caption>
+      <thead>
+        <tr>
+          <th scope="col">Title</th>
+          <th scope="col">Status</th>
+          <th scope="col">Read</th>
+          <th scope="col" className="num">Pages</th>
+        </tr>
+      </thead>
+      <tbody>
+        {entries.map((e) => {
+          const read = fractionRead(e);
+          return (
+            <tr key={e.id}>
+              <th scope="row">
+                <Link href={`/book/${e.id}`}>
+                  <Cover book={e.book} size="M" />
+                  <span>
+                    <span className="title">{e.book.title}</span>
+                    <span className="muted">{e.book.author}</span>
                   </span>
-                  {read === null ? `Page ${e.pagesRead}` : `${Math.round(read * 100)}%`}
-                </td>
-                <td className="num">{e.book.pages ?? 'Unknown'}</td>
-                <td className="num">{e.notes.length || 'None'}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+                </Link>
+              </th>
+              <td>{STATUS_LABEL[e.status]}</td>
+              <td className="table-read">
+                <Meter read={read} />
+                {read === null ? `Page ${e.pagesRead}` : `${Math.round(read * 100)}%`}
+              </td>
+              <td className="num">{e.book.pages ?? 'Unknown'}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }

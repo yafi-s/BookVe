@@ -1,12 +1,9 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { messageOf, useLibrary } from '../client/library';
 import type { Note, ShelfBook, ShelfPatch, Status } from '../client/types';
-import { clothVars } from '../lib/cloth';
-import { useMediaQuery } from '../lib/hooks';
-import { fractionRead, plural, resolvePatch, STATUS_LABEL, STATUS_ORDER } from '../lib/progress';
-import { Cover } from '../ui/Cover';
+import { plural, resolvePatch, STATUS_LABEL, STATUS_ORDER } from '../lib/progress';
+import { Cover, Glow } from '../ui/Cover';
 import { Dialog } from '../ui/Dialog';
-import { Spine } from '../ui/Spine';
 import { BookFacts } from '../ui/BookFacts';
 
 const SAVE_DELAY_MS = 450;
@@ -14,7 +11,6 @@ const SAVE_DELAY_MS = 450;
 export function BookDialog({ entry, onClose }: { entry: ShelfBook; onClose: () => void }) {
   const { update, remove } = useLibrary();
   const id = useId();
-  const roomy = useMediaQuery('(min-width: 721px)');
   const { pages } = entry.book;
 
   // The change being made shows at once; `draft` clears when the save lands or fails.
@@ -23,7 +19,6 @@ export function BookDialog({ entry, onClose }: { entry: ShelfBook; onClose: () =
   const [saveState, setSaveState] = useState<{ text: string; failed?: boolean }>({ text: '' });
   const queued = useRef<{ timer: number; run: () => Promise<void> } | null>(null);
   const shown = { ...entry, ...draft };
-  const read = fractionRead(shown);
 
   function change(patch: ShelfPatch, delay = 0) {
     const next = resolvePatch(entry, patch);
@@ -60,17 +55,17 @@ export function BookDialog({ entry, onClose }: { entry: ShelfBook; onClose: () =
 
   return (
     <Dialog labelledBy={`${id}-title`} onClose={onClose}>
-      <div className="detail" style={clothVars(entry.book) as CSSProperties}>
-        <div className="detail-art"><div className="detail-stand">
-          <Spine book={entry.book} read={read} shelfHeight={roomy ? 312 : 240} pxPerPage={roomy ? 0.13 : 0.1} ribbon={shown.status === 'Reading'} />
-          <Cover book={entry.book} />
-        </div></div>
+      <div className="detail">
+        <div className="detail-art">
+          <Glow book={entry.book} />
+          <Cover book={entry.book} eager />
+        </div>
         <div className="detail-main">
-          <h2 id={`${id}-title`}>{entry.book.title}</h2>
-          <p className="by">{entry.book.author}</p>
+          <h2 id={`${id}-title`} tabIndex={-1}>{entry.book.title}</h2>
+          <p className="detail-author">{entry.book.author}</p>
           <BookFacts book={entry.book} />
 
-          <fieldset className="choice">
+          <fieldset className="tabs">
             <legend className="sr-only">Status</legend>
             {STATUS_ORDER.map((status: Status) => (
               <label key={status}>
@@ -122,7 +117,7 @@ export function BookDialog({ entry, onClose }: { entry: ShelfBook; onClose: () =
 
           <button
             type="button"
-            className="button danger"
+            className="link danger"
             onClick={() => {
               onClose();
               remove(entry);

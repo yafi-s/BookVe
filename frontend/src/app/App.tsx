@@ -46,12 +46,6 @@ function Layout() {
       <header className="top">
         <div className="page">
           <Link href="/" className="logo">
-            <svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="true">
-              <path className="logo-a" d="M1 2h7v21H1z" />
-              <path className="logo-b" d="M9.500 6.500H14V23H9.500z" />
-              <path className="logo-c" d="m15 5 5.600-1.500L26 22l-5.700 1.500z" />
-              <path className="logo-d" d="M0 23.500h30V26H0z" />
-            </svg>
             BookVe
           </Link>
           <nav aria-label="Main">
@@ -59,7 +53,6 @@ function Layout() {
             <NavLink href="/recommendations" current={screen === '/recommendations'}>Suggestions</NavLink>
             <NavLink href="/search" current={screen === '/search'}>Add a book</NavLink>
           </nav>
-          {client.mode === 'demo' && <p className="demo">Demo, saved in this browser</p>}
           <ThemeButton />
         </div>
       </header>
@@ -73,7 +66,7 @@ function Layout() {
       )}
       <main id="main" ref={main} tabIndex={-1}>
         {status === 'loading' && <Loading />}
-        {status === 'error' && <div className="page"><Problem what="Your shelf didn’t load." error={error} onRetry={() => void reload()} /></div>}
+        {status === 'error' && <div className="page screen"><Problem what="Your shelf didn’t load." error={error} onRetry={() => void reload()} /></div>}
         {status === 'ready' && (
           <Switch>
             <Route path="/search/:query?">{({ query }) => <SearchScreen key={query} query={query ? decodeURIComponent(query) : ''} />}</Route>
@@ -84,6 +77,7 @@ function Layout() {
           </Switch>
         )}
       </main>
+      {client.mode === 'demo' && <footer className="page foot muted">This is a demo. Your shelf is saved in this browser only.</footer>}
       <Toast />
     </>
   );
@@ -108,7 +102,7 @@ function Home({ openId }: { openId?: string }) {
 
 function NotFound() {
   return (
-    <div className="page intro">
+    <div className="page screen">
       <h1 tabIndex={-1}>There’s no page at this address</h1>
       <p className="lede"><Link href="/">Go to your shelf</Link></p>
     </div>
@@ -122,7 +116,7 @@ function Loading() {
     return () => window.clearTimeout(timer);
   }, []);
   return (
-    <div className="page intro" role="status">
+    <div className="page screen" role="status">
       <p className="lede">{slow ? 'Still waiting for the BookVe server. It can be slow to answer the first request.' : 'Getting your shelf'}</p>
     </div>
   );
@@ -148,8 +142,8 @@ function ThemeButton() {
         }
       }}
     >
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-        <circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" strokeWidth="2" />
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" strokeWidth="1.600" />
         <path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor" />
       </svg>
     </button>

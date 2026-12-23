@@ -1,15 +1,13 @@
-import { useState, type CSSProperties, type ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import { Link } from 'wouter';
 import { useLibrary } from '../client/library';
 import type { Book, Engine, Recommendation, ShelfBook } from '../client/types';
-import { useLoad, useMediaQuery } from '../lib/hooks';
-import { fractionRead } from '../lib/progress';
+import { useLoad } from '../lib/hooks';
 import { findCause, joinWords, unnamedThemes } from '../lib/recommend';
 import { PreviewDialog } from '../screens/PreviewDialog';
 import { AddButtons } from './AddButtons';
 import { Cover } from './Cover';
 import { Problem } from './Problem';
-import { Spine } from './Spine';
 
 const ENGINE_NOTE: Record<Engine, string> = {
   local: 'Matched by an embedding model that compares what the books are about.',
@@ -49,73 +47,57 @@ function withLinks(why: string, causes: ShelfBook[]) {
   return parts;
 }
 
-function Pick({ pick, onPoint, onPreview }: { pick: Recommendation; onPoint: (ids: string[]) => void; onPreview: (book: Book) => void }) {
+function Pick({ pick, detailed, onPreview }: { pick: Recommendation; detailed: boolean; onPreview: (book: Book) => void }) {
   const { shelf } = useLibrary();
   const causes = pick.becauseOf.map((c) => findCause(c, shelf)).filter((c) => c !== undefined);
-  const roomy = useMediaQuery('(min-width: 480px)');
   const themes = unnamedThemes(pick);
   // The API's reasons name the shelf book themselves; saying it again above would be noise.
   const named = causes[0] !== undefined && pick.why.includes(causes[0].book.title);
-  const ids = causes.map((c) => c.id);
   return (
-    <li className="pick" onPointerEnter={() => onPoint(ids)} onPointerLeave={() => onPoint([])} onFocus={() => onPoint(ids)} onBlur={() => onPoint([])}>
-      <div className="pick-stand" aria-hidden="true">
-        {causes.slice(0, 2).map((c) => (
-          <Spine key={c.id} book={c.book} read={fractionRead(c)} shelfHeight={roomy ? 290 : 248} pxPerPage={0.11} ribbon={c.status === 'Reading'} />
-        ))}
-        <Cover book={pick.book} />
-      </div>
-      <div className="talker">
-        {!named && <p className="talker-cause">{causeLine(causes, pick.becauseOf.map((c) => c.title))}</p>}
+    <li className="pick">
+      <Cover book={pick.book} />
+      <div className="pick-text">
         <h3>
-          <button type="button" className="title-button" onClick={() => onPreview(pick.book)}>
+          <button type="button" className="title title-button" onClick={() => onPreview(pick.book)}>
             {pick.book.title}
           </button>
         </h3>
-        <p className="by">{pick.book.author}</p>
-        {pick.why && <p className="why">{withLinks(pick.why, causes)}</p>}
-        {themes.length > 0 && <p className="muted">Shared themes: {joinWords(themes)}.</p>}
+        <p className="muted">{pick.book.author}</p>
+        {detailed && pick.book.description && <p className="pick-about">{pick.book.description}</p>}
+        <div className="why">
+          {!named && <p>{causeLine(causes, pick.becauseOf.map((c) => c.title))}</p>}
+          {pick.why && <p>{withLinks(pick.why, causes)}</p>}
+          {detailed && themes.length > 0 && <p>Shared themes: {joinWords(themes)}.</p>}
+        </div>
         <AddButtons book={pick.book} short />
       </div>
     </li>
   );
 }
 
-interface Props {
-  limit: number;
-  /** Told which shelf books caused the suggestion being looked at. */
-  onPoint?: (ids: string[]) => void;
-}
-
-export function Picks({ limit, onPoint = () => {} }: Props) {
+export function Picks({ limit, detailed = false }: { limit: number; detailed?: boolean }) {
   const { client, tasteKey } = useLibrary();
   const [preview, setPreview] = useState<Book | null>(null);
   const { current, previous, retry } = useLoad(tasteKey ? `${limit}/${tasteKey}` : null, (signal) => client.recommend(limit, signal));
 
-  if (current.state === 'error') return <div className="page"><Problem what="Suggestions didn’t load." error={current.error} onRetry={retry} /></div>;
+  if (current.state === 'error') return <Problem what="Suggestions didn’t load." error={current.error} onRetry={retry} />;
   const data = current.state === 'ready' ? current.data : previous;
-  if (!data) {
-    return (
-      <div className="picks" style={{ '--count': limit } as CSSProperties}>
-        <p className="page muted" role="status">Comparing your shelf with other books</p>
-      </div>
-    );
-  }
+  if (!data) return <p className="picks-wait muted" role="status">Comparing your shelf with other books</p>;
   if (!data.items.length) {
     return (
-      <p className="page">
+      <p>
         Nothing close enough to your shelf turned up. <Link href="/search">Add a book or two</Link> that you liked, and the list will fill in.
       </p>
     );
   }
   return (
     <>
-      <ul className="picks" aria-busy={current.state === 'loading'}>
+      <ul className={detailed ? 'picks picks-detailed' : 'picks'} aria-busy={current.state === 'loading'}>
         {data.items.map((pick) => (
-          <Pick key={pick.book.id} pick={pick} onPoint={onPoint} onPreview={setPreview} />
+          <Pick key={pick.book.id} pick={pick} detailed={detailed} onPreview={setPreview} />
         ))}
       </ul>
-      <p className="page muted engine">{ENGINE_NOTE[data.engine]}</p>
+      {detailed && <p className="muted engine">{ENGINE_NOTE[data.engine]}</p>}
       {preview && <PreviewDialog book={preview} onClose={() => setPreview(null)} />}
     </>
   );

@@ -35,10 +35,10 @@ describe('first run', () => {
     start();
     await user.click(await screen.findByRole('button', { name: 'Dune by Frank Herbert' }));
     await user.click(screen.getByRole('button', { name: 'See what to read next' }));
-    expect(await screen.findByRole('heading', { level: 1, name: /1.book on your shelf, finished/ })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 2, name: '1 book on your shelf' })).toBeTruthy();
     const next = screen.getByRole('region', { name: 'What to read next' });
-    expect((await within(next).findAllByText(/Because/)).length).toBe(3);
-    expect(within(next).getAllByRole('link', { name: 'Dune' }).length).toBe(3);
+    expect((await within(next).findAllByText(/Because/)).length).toBe(6);
+    expect(within(next).getAllByRole('link', { name: 'Dune' }).length).toBe(6);
   });
 });
 

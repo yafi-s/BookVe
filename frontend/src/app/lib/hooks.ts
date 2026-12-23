@@ -25,13 +25,6 @@ export function useOnline(): boolean {
   );
 }
 
-/** Shelf size for this screen. `pxPerPage` is what makes thickness a true scale. */
-export function useShelfScale(): { height: number; pxPerPage: number } {
-  const wide = useMediaQuery('(min-width: 1100px)');
-  const medium = useMediaQuery('(min-width: 640px)');
-  return wide ? { height: 312, pxPerPage: 0.13 } : medium ? { height: 270, pxPerPage: 0.115 } : { height: 224, pxPerPage: 0.1 };
-}
-
 export type Load<T> = { state: 'loading' } | { state: 'error'; error: unknown } | { state: 'ready'; data: T };
 
 /** Runs `load` when `key` changes and drops answers that arrive out of order. A null key does nothing. */

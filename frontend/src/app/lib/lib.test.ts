@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { demoReason } from '../client/demoClient';
-import { fitTitle, MAX_SPINE, MIN_SPINE, spineWidth, surname } from './binding';
-import { clothFor, CLOTHS, contrast, inkFor, PLAIN } from './cloth';
-import { fractionRead, progressText, resolvePatch, shelfSentence } from './progress';
+import { fractionRead, progressText, resolvePatch } from './progress';
 import catalogJson from '../../demo/catalog.json';
 import { recommendFromCatalog, tastes, unnamedThemes, type Catalog } from './recommend';
 import { searchBooks } from './search';
 import { aBook, anEntry } from './testing';
+import { coverUrl } from '../ui/Cover';
 
 describe('progress', () => {
   it('keeps status and page in step', () => {
@@ -25,47 +24,12 @@ describe('progress', () => {
     expect(progressText(e)).toBe('On page 40, length unknown');
     expect(resolvePatch(e, { pagesRead: 5000 })).toEqual({ status: 'Reading', pagesRead: 5000 });
   });
-  it('sums up the shelf', () => {
-    expect(shelfSentence([anEntry({ status: 'Reading', pagesRead: 100 }), anEntry()])).toBe('2\u00a0books on your shelf, 300\u00a0pages left in the one you’re reading');
-    expect(shelfSentence([anEntry({ status: 'Completed' })])).toBe('1\u00a0book on your shelf, finished');
-  });
 });
 
-describe('spines', () => {
-  it('draws thickness in proportion to pages inside the limits', () => {
-    expect(spineWidth(800, 0.1)).toBe(2 * spineWidth(400, 0.1));
-    expect(spineWidth(20, 0.1)).toBe(MIN_SPINE);
-    expect(spineWidth(9000, 0.1)).toBe(MAX_SPINE);
-    expect(spineWidth(null, 0.1)).toBe(MIN_SPINE);
-  });
-  it('sets a long title smaller or on more lines than a short one', () => {
-    const short = fitTitle('Dune', 'clarendon', 200, 40);
-    const long = fitTitle('One Hundred Years of Solitude', 'clarendon', 200, 40);
-    expect(long.size).toBeLessThan(short.size);
-    expect(long.size).toBeGreaterThanOrEqual(11);
-  });
-  it('finds the surname', () => {
-    expect(['Ursula K. Le Guin', 'J. R. R. Tolkien', 'Plato', 'Neil Gaiman, Terry Pratchett'].map(surname)).toEqual(['Le Guin', 'Tolkien', 'Plato', 'Gaiman']);
-  });
-});
-
-describe('cloth', () => {
-  it.each([...CLOTHS, PLAIN])('$name lettering passes AA on both halves in both themes', (cloth) => {
-    for (const theme of ['light', 'dark'] as const) {
-      const ink = inkFor(cloth, theme);
-      expect(contrast(ink.read, ink.onRead)).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(ink.unread, ink.onUnread)).toBeGreaterThanOrEqual(4.5);
-      // The fill level is information, so the two halves need 3:1 as well.
-      expect(contrast(ink.read, ink.unread)).toBeGreaterThanOrEqual(3);
-    }
-  });
-  it('prefers a narrow subject over a broad one', () => {
-    expect(clothFor({ categories: ['Science Fiction'] }).name).toBe('Science fiction');
-    expect(clothFor({ categories: ['Historical Fiction'] }).name).toBe('History and biography');
-    expect(clothFor({ categories: ['Fiction / Fantasy / Epic'] }).name).toBe('Fantasy');
-    expect(clothFor({ categories: ['Classics', 'Romance'] }).name).toBe('Romance');
-    expect(clothFor({ categories: ['Nonfiction'] }).name).toBe('Other');
-    expect(clothFor({ categories: [] }).name).toBe('Other');
+describe('covers', () => {
+  it('asks Open Library for the size needed and leaves other addresses alone', () => {
+    expect(coverUrl('https://covers.openlibrary.org/b/id/42-L.jpg', 'M')).toBe('https://covers.openlibrary.org/b/id/42-M.jpg');
+    expect(coverUrl('https://books.google.com/books/content?id=x&img=1', 'M')).toBe('https://books.google.com/books/content?id=x&img=1');
   });
 });
 
@@ -132,8 +96,8 @@ describe('demo reason', () => {
   const pick = (sharedThemes: string[]) => demoReason({ book: aBook(), why: '', becauseOf: [{ id: '1', title: 'Emma' }], sharedThemes });
   it('says only what the two books share, and does not pass a genre off as a theme', () => {
     expect(pick(['politics', 'Science Fiction'])).toBe('In common: politics.');
-    expect(pick(['Science Fiction'])).toBe('Both are filed under Science Fiction, and their descriptions are close.');
-    expect(pick([])).toBe('Their descriptions are among the closest in the demo catalog.');
+    expect(pick(['Science Fiction'])).toBe('Also science fiction.');
+    expect(pick([])).toBe('');
   });
 });
 

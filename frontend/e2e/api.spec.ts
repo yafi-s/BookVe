@@ -24,9 +24,11 @@ test('a dead server is explained, and the shelf appears once it is back', async 
   up = true;
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByRole('link', { name: /^Dune by Frank Herbert. Page 120 of 412/ })).toBeVisible();
-  await expect(page.getByText('Shared themes: pilgrimage.')).toBeVisible();
   await expect(page.locator('.why').getByRole('link', { name: 'Dune' })).toBeVisible();
   await expect(page.getByText(/^Because/)).toHaveCount(0);
+  await page.getByRole('link', { name: 'Suggestions', exact: true }).click();
+  await expect(page.getByText('Shared themes: pilgrimage.')).toBeVisible();
+  await page.getByRole('link', { name: 'Shelf', exact: true }).click();
 
   up = false;
   await page.reload();

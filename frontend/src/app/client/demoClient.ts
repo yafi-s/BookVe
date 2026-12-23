@@ -9,7 +9,6 @@ const STARTER_TITLES = [
   'Dune', 'Pride and Prejudice', 'The Hobbit', 'The Immortal Life of Henrietta Lacks', 'The Secret History', 'Never Let Me Go',
   'Beloved', 'And Then There Were None', 'The Left Hand of Darkness', 'One Hundred Years of Solitude', 'The Night Circus',
   'Guns, Germs, and Steel', 'Jane Eyre', 'Neuromancer', 'Meditations', 'The Name of the Rose', 'Wolf Hall', 'Gone Girl',
-  'Station Eleven', 'The Selfish Gene',
 ];
 
 /** Title, status, share read, note. */
@@ -32,19 +31,19 @@ export async function loadCatalog(): Promise<Catalog> {
   return (await import('../../demo/catalog.json')).default as Catalog;
 }
 
-export function pickStarters(catalog: Catalog, count = 20): Book[] {
+export function pickStarters(catalog: Catalog, count = 18): Book[] {
   const named = STARTER_TITLES.map((t) => catalog.books.find((b) => b.title === t)).filter((b) => b !== undefined);
   const rest = catalog.books.filter((b) => !named.includes(b) && b.neighbors.length > 0);
   return [...named, ...rest].slice(0, count).map(fromCatalog);
 }
 
 /** The reason, built only from what the catalog says the books share. */
-export function demoReason({ book, sharedThemes, becauseOf }: Recommendation): string {
+export function demoReason({ book, sharedThemes }: Recommendation): string {
   const isGenre = (theme: string) => book.categories.includes(theme);
   const themes = sharedThemes.filter((t) => !isGenre(t));
-  if (themes.length) return `In common: ${joinWords(themes)}.`;
-  if (sharedThemes.length) return `${becauseOf.length > 1 ? 'All three' : 'Both'} are filed under ${joinWords(sharedThemes)}, and their descriptions are close.`;
-  return 'Their descriptions are among the closest in the demo catalog.';
+  if (themes.length) return `In common: ${joinWords(themes.slice(0, 3))}.`;
+  // A genre alone is thin evidence, so it is stated as just that.
+  return sharedThemes.length ? `Also ${joinWords(sharedThemes.map((t) => t.toLowerCase()))}.` : '';
 }
 
 export function createDemoClient(getCatalog = loadCatalog, storage: () => Storage = () => localStorage): BookveClient {

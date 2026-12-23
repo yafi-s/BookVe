@@ -108,9 +108,9 @@ v1 is commit `caf3b48` with its own pinned dependencies and no key, so its times
 Reproduce from `backend/` with `python benchmarks/api_latency.py`; raw output is in `backend/benchmarks/results`.
 
 ## Frontend (React)
-The shelf is the interface: each spine is as thick as the book is long and fills with colour up to the page reached. Suggestions stand next to the shelf books that caused them.
+Real covers are the only decoration: the book being read is shown large in front of its own blurred cover, then suggestions with their reasons, then the library. Covers for the starter catalogue load from Open Library in the browser.
 
-![Shelf with suggestions](frontend/docs/shelf-light.png)
+![Home](frontend/docs/home-light.png)
 
 React, TypeScript and Vite. `frontend/src/app/client` has one typed client interface with two implementations: the API, and a demo mode that runs with no backend from `localStorage` and an exported catalogue (`npm run dev:demo`). See [frontend/README.md](frontend/README.md).
 

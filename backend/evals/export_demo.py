@@ -48,7 +48,11 @@ def main() -> None:
             }
             for i in np.argsort(-evidence[row], kind="stable")[:NEIGHBORS]
         ]
-        exported.append({**{field: book[field] for field in FIELDS}, "neighbors": neighbors})
+        exported.append({
+            **{field: book[field] for field in FIELDS},
+            "cover_image_url": book.get("cover_image_url"),
+            "neighbors": neighbors,
+        })
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     demo = {"model": MODEL, "taste": taste, "books": exported}
     OUTPUT.write_text(json.dumps(demo, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")

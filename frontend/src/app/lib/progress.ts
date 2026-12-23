@@ -45,17 +45,3 @@ export function progressText(entry: ShelfBook): string {
   if (!pages) return entry.pagesRead ? `On page ${entry.pagesRead}, length unknown` : 'Reading, length unknown';
   return `Page ${entry.pagesRead} of ${pages}, ${Math.round((entry.pagesRead / pages) * 100)}%`;
 }
-
-/** The page heading: what is on the shelf, as one sentence. */
-export function shelfSentence(entries: ShelfBook[]): string {
-  const reading = entries.filter((e) => e.status === 'Reading');
-  const left = reading.reduce((sum, e) => sum + Math.max(0, (e.book.pages ?? 0) - e.pagesRead), 0);
-  const total = `${plural(entries.length, 'book')} on your shelf`;
-  const finished = entries.filter((e) => e.status === 'Completed').length;
-  let rest = '';
-  if (reading.length && left) rest = `, ${plural(left, 'page')} left in the ${reading.length === 1 ? 'one' : reading.length} you’re reading`;
-  else if (finished === entries.length) rest = finished === 1 ? ', finished' : ', all finished';
-  else if (finished) rest = `, ${finished} finished`;
-  // Non-breaking, so a line never ends between a number and what it counts.
-  return (total + rest).replace(/(\d) /g, '$1\u00a0');
-}

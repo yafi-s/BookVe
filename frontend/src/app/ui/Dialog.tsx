@@ -8,6 +8,8 @@ export function Dialog({ labelledBy, onClose, children }: { labelledBy: string; 
     const dialog = ref.current;
     const opener = document.activeElement;
     dialog?.showModal();
+    // Start at the title, not on whichever control happens to be first.
+    dialog?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
     return () => {
       dialog?.close();
       if (opener instanceof HTMLElement && opener.isConnected) opener.focus();

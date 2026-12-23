@@ -1,17 +1,15 @@
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import { Link } from 'wouter';
 import { messageOf, useLibrary } from '../client/library';
 import type { Book } from '../client/types';
-import { useLoad, useShelfScale, useTitle } from '../lib/hooks';
+import { useLoad, useTitle } from '../lib/hooks';
 import { plural } from '../lib/progress';
+import { Cover } from '../ui/Cover';
 import { Problem } from '../ui/Problem';
-import { aimLabel } from '../ui/Shelf';
-import { Spine } from '../ui/Spine';
 
 /** An empty shelf: tap a few liked books and get suggestions straight away. */
 export function FirstRun() {
   const { client, addMany, loadSample } = useLibrary();
-  const { height, pxPerPage } = useShelfScale();
   const { current, retry } = useLoad('starters', () => client.starters());
   const [picked, setPicked] = useState<Book[]>([]);
   const [busy, setBusy] = useState(false);
@@ -34,42 +32,38 @@ export function FirstRun() {
 
   return (
     <>
-      <div className="page intro">
+      <div className="page screen welcome">
         <h1 tabIndex={-1}>Pick a few books you’ve liked</h1>
-        <p className="lede">
-          BookVe keeps your reading on a shelf like this one and suggests what to read next, with the reason for every suggestion. There’s no account.
-        </p>
+        <p className="lede">BookVe keeps track of what you read and suggests what to read next, always with a reason. There’s no account.</p>
         {client.loadSample && (
-          <button type="button" className="button quiet intro-sample" disabled={busy} onClick={() => void run(loadSample)}>
-            Look around with a sample shelf
+          <button type="button" className="link" disabled={busy} onClick={() => void run(loadSample)}>
+            Look around with a sample shelf instead
           </button>
         )}
-      </div>
-      {current.state === 'error' && <div className="page"><Problem what="The starter books didn’t load." error={current.error} onRetry={retry} /></div>}
-      <div className="case" style={{ '--shelf': `${height}px` } as CSSProperties} aria-busy={current.state === 'loading'}>
-        <ul className="case-inner">
+        {current.state === 'error' && <Problem what="The starter books didn’t load." error={current.error} onRetry={retry} />}
+        <ul className="grid" aria-busy={current.state === 'loading'}>
           {current.state === 'ready' &&
             current.data.map((book) => (
               <li key={book.id}>
-                <button
-                  type="button"
-                  className="book"
-                  aria-pressed={picked.includes(book)}
-                  data-lifted={picked.includes(book) || undefined}
-                  onClick={() => toggle(book)}
-                  onPointerEnter={aimLabel}
-                  onFocus={aimLabel}
-                >
+                <button type="button" className="tile" aria-pressed={picked.includes(book)} onClick={() => toggle(book)}>
+                  <span className="tile-art">
+                    <Cover book={book} />
+                    <span className="tick" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" width="16" height="16"><path d="m3.500 8.500 3 3 6-7" fill="none" stroke="currentColor" strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    </span>
+                  </span>
                   <span className="sr-only">{`${book.title} by ${book.author}`}</span>
-                  <Spine book={book} read={picked.includes(book) ? 1 : 0} shelfHeight={height} pxPerPage={pxPerPage} />
-                  <span className="book-label" aria-hidden="true">
-                    <strong>{book.title}</strong>
-                    <span>{book.author}</span>
+                  <span className="tile-text" aria-hidden="true">
+                    <span className="title">{book.title}</span>
+                    <span className="muted">{book.author}</span>
                   </span>
                 </button>
               </li>
             ))}
         </ul>
+        <p className="muted">
+          None of these? <Link href="/search">Search for a book</Link>
+        </p>
       </div>
       <div className="pickbar">
         <div className="page">
@@ -80,9 +74,6 @@ export function FirstRun() {
         </div>
         {problem && <p role="alert" className="page save-failed">{problem}</p>}
       </div>
-      <p className="page intro-more">
-        None of these? <Link href="/search">Search for a book</Link>
-      </p>
     </>
   );
 }

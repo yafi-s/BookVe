@@ -71,7 +71,7 @@ export function SearchScreen({ query }: { query: string }) {
   }
 
   return (
-    <div className="page search">
+    <div className="page screen search">
       <h1 tabIndex={-1}>Add a book</h1>
       <form
         role="search"
@@ -117,10 +117,10 @@ export function SearchScreen({ query }: { query: string }) {
                   onPointerDown={(e) => e.preventDefault()}
                   onClick={() => choose(book)}
                 >
-                  <Cover book={book} />
+                  <Cover book={book} size="M" />
                   <span>
-                    <strong>{book.title}</strong>
-                    <span className="by">{book.author}</span>
+                    <span className="title">{book.title}</span>
+                    <span className="muted">{book.author}</span>
                   </span>
                 </li>
               ))}
@@ -128,7 +128,7 @@ export function SearchScreen({ query }: { query: string }) {
           </div>
           <button type="submit" className="button" disabled={!text.trim()}>Search</button>
         </div>
-        <p className="muted" role="status">
+        <p className="muted hint" role="status">
           {wanted && suggestions.current.state === 'ready' && !options.length && `No quick matches for “${wanted}”. Press Search to look further.`}
           {wanted && suggestions.current.state === 'error' && 'Quick matches aren’t available right now. Press Search to try the full search.'}
         </p>
@@ -159,9 +159,9 @@ export function SearchScreen({ query }: { query: string }) {
                 <Cover book={book} />
                 <div>
                   <h3>
-                    <button type="button" className="title-button" onClick={() => setPreview(book)}>{book.title}</button>
+                    <button type="button" className="title title-button" onClick={() => setPreview(book)}>{book.title}</button>
                   </h3>
-                  <p className="by">{book.author}</p>
+                  <p className="muted">{book.author}</p>
                   <BookFacts book={book} />
                   <AddButtons book={book} />
                 </div>
