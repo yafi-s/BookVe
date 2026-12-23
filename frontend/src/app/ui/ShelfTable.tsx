@@ -1,6 +1,6 @@
 import { Link } from 'wouter';
 import type { ShelfBook } from '../client/types';
-import { fractionRead, STATUS_LABEL } from '../lib/progress';
+import { fractionRead, place, plural, STATUS_LABEL, unitOf } from '../lib/progress';
 import { Cover } from './Cover';
 import { Meter } from './Meter';
 
@@ -13,7 +13,7 @@ export function ShelfTable({ entries }: { entries: ShelfBook[] }) {
           <th scope="col">Title</th>
           <th scope="col">Status</th>
           <th scope="col">Read</th>
-          <th scope="col" className="num">Pages</th>
+          <th scope="col" className="num">Length</th>
         </tr>
       </thead>
       <tbody>
@@ -33,9 +33,9 @@ export function ShelfTable({ entries }: { entries: ShelfBook[] }) {
               <td>{STATUS_LABEL[e.status]}</td>
               <td className="table-read">
                 <Meter read={read} />
-                {read === null ? `Page ${e.pagesRead}` : `${Math.round(read * 100)}%`}
+                {read === null ? place(e) : `${Math.round(read * 100)}%`}
               </td>
-              <td className="num">{e.book.pages ?? 'Unknown'}</td>
+              <td className="num">{e.book.pages ? plural(e.book.pages, unitOf(e.book)) : 'Unknown'}</td>
             </tr>
           );
         })}

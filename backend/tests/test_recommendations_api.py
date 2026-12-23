@@ -15,7 +15,7 @@ from tests.fakes import google_volume
 URL = "/api/v1/recommendations/"
 CARD = {
     "id", "title", "author", "total_pages", "published_year", "categories", "cover_image_url",
-    "description", "why", "because_of", "shared_themes",
+    "description", "kind", "chapters", "volumes", "why", "because_of", "shared_themes",
 }
 
 

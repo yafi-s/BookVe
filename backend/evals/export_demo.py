@@ -1,62 +1,94 @@
-"""Write the frontend's backend-free demo data from the seed catalogue and the real model.
+"""Write the frontend's backend-free demo data: the starter books, some well-known series, and the learned links.
 
-    python -m evals.export_demo
+python -m evals.export_demo
 """
+
 from __future__ import annotations
 
 import base64
 import json
 from pathlib import Path
+from typing import Any, Dict, List
 
 import numpy as np
 
-from app.recommender import lexical, ranking
-from app.recommender.embedder import MODEL, embedder
-from app.recommender.text import document, themes_of
+from app.recommender.learned.engine import Engine
+from app.recommender.learned.library import SERIES, load_entries
+from app.recommender.text import themes_of
 from app.seed import load_catalog
 
 OUTPUT = Path(__file__).parents[2] / "frontend" / "src" / "demo" / "catalog.json"
-NEIGHBORS = 20
-FIELDS = ("id", "title", "author", "total_pages", "published_year", "categories", "description")
+NEIGHBORS, ACROSS = 20, 8
+# The most read of each kind that have a cover to show, or any for manhwa, where few do.
+SHOWN = {"manga": 60, "manhwa": 40, "light novel": 12, "manhua": 4}
+
+
+def choose_series() -> List[Dict[str, Any]]:
+    chosen: List[Dict[str, Any]] = []
+    for kind, count in SHOWN.items():
+        of_kind = [entry for entry in load_entries() if entry["kind"] == kind]
+        covered = [entry for entry in of_kind if entry.get("cover_image_url")]
+        bare = [entry for entry in of_kind[:count] if not entry.get("cover_image_url")]
+        chosen += (covered[:count] if kind == "manga" else [*covered[: count // 2], *bare])[:count]
+    return chosen
+
+
+def links(engine: Engine, titles: List[Dict[str, Any]]) -> np.ndarray:
+    """How strongly each title leads to each other one. 0 where the models see nothing."""
+    size = len(titles)
+    places = [engine.place({**title, "_id": title["id"]}) for title in titles]
+    column = {title["id"]: i for i, title in enumerate(titles)}
+    matrix = np.zeros((size, size), np.float32)
+    for row, place in enumerate(places):
+        for want_series in (False, True):
+            found = engine.suggest([place], np.ones(1), want_series, depth=4000)
+            hits = [column[item.id] for item in found if item.id in column and item.id != titles[row]["id"]]
+            # The order is what the models are trained to get right, so the order is what is exported.
+            matrix[row, hits] = 3 * 0.9 ** np.arange(len(hits))
+    return matrix
 
 
 def main() -> None:
-    if not embedder.load():
-        raise SystemExit("model unavailable; run: python -m app.recommender.embedder")
-    books = load_catalog()
-    vectors = embedder.embed([document(book) for book in books])
-    # The same evidence the API ranks with, less the popularity prior: how unusually close
-    # each book is to this one. Scores are in standard deviations.
-    lexical_scores, semantic = lexical.similarity(books, books), vectors @ vectors.T
-    for matrix in (lexical_scores, semantic):
-        np.fill_diagonal(matrix, np.nan)
-    evidence = ranking.blend(lexical_scores, semantic)
-    # How alike two books rank the catalogue, which is what groups a shelf into tastes: percent, as
+    engine = Engine()
+    if not engine.load():
+        raise SystemExit("the learned recommender is unavailable")
+    titles = [{**book, "kind": "book"} for book in load_catalog()] + choose_series()
+    series = np.array([title["kind"] in SERIES for title in titles])
+    strength = links(engine, titles)
+
+    # How alike two titles are in what they lead to, which is what groups a shelf into tastes: percent, as
     # signed bytes, for each pair (row < column) in catalogue order.
-    alike = np.clip(np.round(np.corrcoef(evidence) * 100), -100, 100).astype(np.int8)
-    taste = base64.b64encode(alike[np.triu_indices(len(books), 1)].tobytes()).decode()
-    np.fill_diagonal(evidence, -np.inf)
+    own = strength + 3 * np.eye(len(titles), dtype=np.float32)
+    unit = own / np.linalg.norm(own, axis=1, keepdims=True)
+    alike = np.where(series[:, None] == series, np.clip(np.round(unit @ unit.T * 100), 0, 100), -100).astype(np.int8)
+    taste = base64.b64encode(alike[np.triu_indices(len(titles), 1)].tobytes()).decode()
 
     exported = []
-    for row, book in enumerate(books):
-        mine = {theme.lower() for theme in themes_of(book)}
-        neighbors = [
-            {
-                "id": books[i]["id"],
-                "score": round(float(evidence[row, i]), 3),
-                "shared_themes": [theme for theme in themes_of(books[i]) if theme.lower() in mine],
-            }
-            for i in np.argsort(-evidence[row], kind="stable")[:NEIGHBORS]
-        ]
+    for row, title in enumerate(titles):
+        mine = {theme.lower() for theme in themes_of(title)}
+        neighbors = []
+        for same, count in ((True, NEIGHBORS), (False, ACROSS)):
+            score = np.where((series == series[row]) == same, strength[row], 0)
+            for i in np.argsort(-score, kind="stable")[:count]:
+                if score[i] > 0:
+                    shared = [theme for theme in themes_of(titles[i]) if theme.lower() in mine]
+                    neighbors.append(
+                        {"id": titles[i]["id"], "score": round(float(score[i]), 2), "shared_themes": shared}
+                    )
+                    share = None if series[row] or series[i] else engine.share(title, titles[i])
+                    if share:
+                        neighbors[-1]["share"] = share
         exported.append({
-            **{field: book[field] for field in FIELDS},
-            "cover_image_url": book.get("cover_image_url"),
+            **{field: title.get(field) for field in ("id", "title", "author")},
+            "kind": title["kind"],
+            "total_pages": title.get("chapters") if series[row] else title.get("total_pages"),
+            **{field: title.get(field) for field in ("published_year", "categories", "description", "cover_image_url")},
             "neighbors": neighbors,
-        })
+        })  # fmt: skip
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    demo = {"model": MODEL, "taste": taste, "books": exported}
+    demo = {"model": "learned", "taste": taste, "books": exported}
     OUTPUT.write_text(json.dumps(demo, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    print(f"{len(exported)} books -> {OUTPUT}")
+    print(f"{len(exported)} titles -> {OUTPUT}")
 
 
 if __name__ == "__main__":

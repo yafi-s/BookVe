@@ -22,8 +22,12 @@ def published_year(book: Dict[str, Any]) -> Optional[int]:
     return int(match.group()) if match else None
 
 
+def _medium(book: Dict[str, Any]) -> Dict[str, Any]:
+    return {"kind": book.get("kind") or "book", "chapters": book.get("chapters"), "volumes": book.get("volumes")}
+
+
 def is_fresh(book: Dict[str, Any]) -> bool:
-    if book.get("source") in ("seed", "manual"):
+    if book.get("source") in ("seed", "library", "manual"):
         return True  # there is no upstream to refresh these from
     age = datetime.utcnow() - (book.get("last_api_update") or datetime.min)
     return age < timedelta(days=book.get("ttl_days") or settings.CACHE_TTL_DAYS)
@@ -42,6 +46,7 @@ def summary(book: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
         "categories": book.get("categories") or [],
         "published_year": published_year(book),
         "source": book.get("source"),
+        **_medium(book),
     }
 
 
@@ -55,6 +60,7 @@ def search_result(book: Dict[str, Any]) -> Dict[str, Any]:
         categories=book.get("categories") or [],
         is_webnovel=bool(book.get("is_webnovel")),
         published_year=published_year(book),
+        **_medium(book),
     )
     return result
 

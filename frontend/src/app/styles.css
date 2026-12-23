@@ -296,3 +296,6 @@ h1, .block-head h2, .search h2 { font: 400 32px/1.15 var(--serif); letter-spacin
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+.pick-kind::first-letter { text-transform: uppercase; }
+.picks-media { margin-top: 22px; }

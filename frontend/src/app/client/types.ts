@@ -1,11 +1,17 @@
 export type Status = 'To Read' | 'Reading' | 'Completed';
 
+export type Kind = 'book' | 'manga' | 'manhwa' | 'manhua' | 'light novel';
+/** What to suggest: whatever the shelf holds, or one side only. */
+export type Medium = 'all' | 'books' | 'comics';
+
 export interface Book {
   /** ISBN, or a provider ID such as `anilist_123`. The backend calls this `isbn`. */
   id: string;
   title: string;
   author: string;
-  /** null when no source knows the length. */
+  /** Missing on shelves saved before BookVe had series: a book. */
+  kind?: Kind;
+  /** Pages, or chapters for a series. null when no source knows the length. */
   pages: number | null;
   year: number | null;
   categories: string[];
@@ -35,7 +41,7 @@ export interface ShelfPatch {
   status?: Status;
 }
 
-export type Engine = 'local' | 'lexical' | 'llm' | 'placeholder';
+export type Engine = 'learned' | 'local' | 'lexical' | 'llm' | 'placeholder';
 
 export interface Recommendation {
   book: Book;
@@ -43,6 +49,8 @@ export interface Recommendation {
   /** `id` may be a shelf entry ID or a book ID, so match with `findCause`. */
   becauseOf: { id: string; title: string }[];
   sharedThemes: string[];
+  /** Percent of readers who loved the first cause and also this. Demo only: the API says it in `why`. */
+  share?: number;
 }
 
 export interface Recommendations {
@@ -64,7 +72,7 @@ export interface BookveClient {
   remove(entryId: string, leaving?: boolean): Promise<void>;
   addNote(entryId: string, text: string): Promise<Note>;
   removeNote(entryId: string, noteId: string): Promise<void>;
-  recommend(limit: number, signal?: AbortSignal): Promise<Recommendations>;
+  recommend(limit: number, medium: Medium, signal?: AbortSignal): Promise<Recommendations>;
   /** Demo only: a half-read shelf for people who just want to look around. */
   loadSample?(): Promise<ShelfBook[]>;
 }

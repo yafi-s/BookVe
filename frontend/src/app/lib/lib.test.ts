@@ -26,6 +26,14 @@ describe('progress', () => {
   });
 });
 
+describe('series', () => {
+  it('counts in chapters', () => {
+    const e = anEntry({ book: aBook({ kind: 'manhwa', pages: 200 }), status: 'Reading', pagesRead: 50 });
+    expect(progressText(e)).toBe('Chapter 50 of 200, 25%');
+    expect(progressText({ ...e, status: 'To Read' })).toBe('Not started, 200 chapters');
+  });
+});
+
 describe('covers', () => {
   it('asks Open Library for the size needed and leaves other addresses alone', () => {
     expect(coverUrl('https://covers.openlibrary.org/b/id/42-L.jpg', 'M')).toBe('https://covers.openlibrary.org/b/id/42-M.jpg');
@@ -60,6 +68,17 @@ describe('demo recommender', () => {
   it('counts a finished book for more than an unread one', () => {
     expect(recommendFromCatalog(catalog, [on('a', 'To Read'), on('b')], 1)[0]?.becauseOf[0]?.id).toBe('s-b');
   });
+  it('keeps manga and books apart unless the other one is asked for', () => {
+    const mixed: Catalog = {
+      model: 'test',
+      books: [book('a', 'A', [['m', 0.9], ['c', 0.5]]), { ...book('m', 'M', [['n', 0.9], ['c', 0.8]]), kind: 'manga' }, { ...book('n', 'N', []), kind: 'manhwa' }, book('c', 'C', [])],
+    };
+    const ids = (shelf: string[], medium?: 'all' | 'books' | 'comics') => recommendFromCatalog(mixed, shelf.map((id) => on(id)), 6, medium).map((p) => p.book.id);
+    expect(ids(['a'])).toEqual(['c']);
+    expect(ids(['m'])).toEqual(['n']);
+    expect(ids(['a'], 'comics')).toEqual(['m']);
+    expect(ids(['m'], 'books')).toEqual(['c']);
+  });
   it('drops genres and themes the reason already names', () => {
     expect(unnamedThemes({ book: aBook(), why: 'Both follow Politics closely.', becauseOf: [], sharedThemes: ['politics', 'desert', 'Science Fiction'] })).toEqual(['desert']);
   });
@@ -93,6 +112,11 @@ describe('demo recommender on the real catalog', () => {
 });
 
 describe('demo reason', () => {
+  it('gives the share of readers when it says something', () => {
+    const reason = (share: number) => demoReason({ book: aBook(), why: '', becauseOf: [{ id: '1', title: 'Emma' }], sharedThemes: ['wit'], share });
+    expect(reason(43)).toBe('43% of readers who loved it loved this too. In common: wit.');
+    expect(reason(4)).toBe('In common: wit.');
+  });
   const pick = (sharedThemes: string[]) => demoReason({ book: aBook(), why: '', becauseOf: [{ id: '1', title: 'Emma' }], sharedThemes });
   it('says only what the two books share, and does not pass a genre off as a theme', () => {
     expect(pick(['politics', 'Science Fiction'])).toBe('In common: politics.');

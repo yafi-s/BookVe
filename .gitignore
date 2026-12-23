@@ -86,3 +86,6 @@ todo.txt
 
 # Downloaded embedding model
 backend/models/
+
+# Downloads and intermediate files of the training scripts
+backend/training/work/

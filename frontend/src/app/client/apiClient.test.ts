@@ -47,8 +47,8 @@ describe('API client', () => {
       engine: 'local',
       recommendations: [{ id: '1', title: 'Hyperion', author: 'Dan Simmons', total_pages: 482, published_year: 1989, categories: ['SF'], cover_image_url: null, description: null, why: 'w', because_of: [{ book_id: 'e1', title: 'Dune' }], shared_themes: ['empire'] }],
     }));
-    const { engine, items } = await client.recommend(6);
-    expect(requests()).toEqual(['GET /recommendations/?limit=6']);
+    const { engine, items } = await client.recommend(6, 'all');
+    expect(requests()).toEqual(['GET /recommendations/?limit=6&kind=all']);
     expect(engine).toBe('local');
     expect(items[0]).toMatchObject({ book: { title: 'Hyperion', year: 1989 }, becauseOf: [{ id: 'e1', title: 'Dune' }], sharedThemes: ['empire'] });
   });

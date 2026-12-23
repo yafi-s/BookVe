@@ -213,14 +213,17 @@ def test_shelves_with_the_local_engine():
     check_single_taste_shelves(vectors)
 
 
-@pytest.mark.model
 def test_demo_export_matches_the_catalogue():
+    from app.recommender.learned.library import SERIES, load_entries
     from evals.export_demo import OUTPUT
 
-    demo = json.loads(OUTPUT.read_text(encoding="utf-8"))
-    catalog = {b["id"]: b for b in load_catalog()}
-    assert {b["id"] for b in demo["books"]} == set(catalog)
-    for entry in demo["books"]:
-        assert entry["title"] == catalog[entry["id"]]["title"]
-        assert len(entry["neighbors"]) == 20
-        assert entry["id"] not in {n["id"] for n in entry["neighbors"]}
+    demo = json.loads(OUTPUT.read_text(encoding="utf-8"))["books"]
+    titles = {b["id"]: b["title"] for b in load_entries()}
+    kinds = {entry["id"]: entry["kind"] in SERIES for entry in demo}
+    assert {b["id"] for b in load_catalog()} == {id for id, series in kinds.items() if not series}
+    assert sum(kinds.values()) > 90
+    for entry in demo:
+        assert entry["title"] == titles[entry["id"]]
+        found = [n["id"] for n in entry["neighbors"]]
+        assert entry["id"] not in found and set(found) <= set(kinds)
+        assert sum(kinds[id] == kinds[entry["id"]] for id in found) >= 6, entry["title"]

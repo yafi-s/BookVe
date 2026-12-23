@@ -27,6 +27,7 @@ from app.schemas.book import (
 router = APIRouter()
 
 MAX_NOTES = 500
+OURS = ("seed", "library")  # shipped with the app
 
 
 def book_object_id(book_id: str) -> ObjectId:
@@ -42,7 +43,7 @@ async def _cached(db, query: str, limit: int) -> List[Dict[str, Any]]:
     # The query is text, not a pattern. Books one reader typed in by hand stay out of everyone's search.
     pattern = {"$regex": re.escape(query), "$options": "i"}
     return await db.global_book_metadata.find(
-        {"$or": [{"title": pattern}, {"author": pattern}], "source": {"$ne": "manual"}}
+        {"$or": [{"title": pattern}, {"author": pattern}, {"aliases": pattern}], "source": {"$ne": "manual"}}
     ).limit(limit).to_list(length=limit)
 
 
@@ -66,7 +67,7 @@ def _merge(cached: List[Dict[str, Any]], live: List[Dict[str, Any]]) -> List[Dic
     results = {
         book["_id"]: search_result(book)
         for book in cached
-        if not (book.get("source") == "seed" and not book.get("cover_image_url") and work_key(book) in covered)
+        if not (book.get("source") in OURS and not book.get("cover_image_url") and work_key(book) in covered)
     }
     for book in live:
         results.setdefault(book["isbn"], search_result({**book, "_id": book["isbn"]}))
@@ -122,7 +123,7 @@ async def search_books(
         book
         for book in cached
         if is_fresh(book)
-        and (book.get("total_pages") or book.get("source") == "seed")
+        and (book.get("total_pages") or book.get("source") in OURS)
         and (include_webnovels or not book.get("is_webnovel"))
     ]
     return _merge(cached, live)

@@ -6,7 +6,7 @@ import { ClientError, type Book, type BookveClient, type Note, type Recommendati
 const KEY = 'bookve_demo_shelf_v1';
 
 const STARTER_TITLES = [
-  'Dune', 'Pride and Prejudice', 'The Hobbit', 'The Immortal Life of Henrietta Lacks', 'The Secret History', 'Never Let Me Go',
+  'Dune', 'Pride and Prejudice', 'Solo Leveling', 'The Hobbit', 'Fullmetal Alchemist', 'Fruits Basket', 'Berserk', 'The Immortal Life of Henrietta Lacks', 'The Secret History', 'Never Let Me Go',
   'Beloved', 'And Then There Were None', 'The Left Hand of Darkness', 'One Hundred Years of Solitude', 'The Night Circus',
   'Guns, Germs, and Steel', 'Jane Eyre', 'Neuromancer', 'Meditations', 'The Name of the Rose', 'Wolf Hall', 'Gone Girl',
 ];
@@ -18,11 +18,11 @@ const SAMPLE: [string, Status, number, string?][] = [
   ['The Omnivore\'s Dilemma', 'Reading', 0.15],
   ['Hyperion', 'To Read', 0],
   ['Anna Karenina', 'To Read', 0],
-  ['The Poisonwood Bible', 'To Read', 0],
+  ['Solo Leveling', 'Reading', 0.45, 'Read forty chapters on one train ride.'],
+  ['Fullmetal Alchemist', 'Completed', 1],
   ['Dune', 'Completed', 1, 'The dinner scene does more politics than most whole novels.'],
   ['The Night Circus', 'Completed', 1],
   ['The Name of the Rose', 'Completed', 1],
-  ['The Hobbit', 'Completed', 1],
   ['Never Let Me Go', 'Completed', 1],
   ['Guns, Germs, and Steel', 'Completed', 1],
 ];
@@ -31,17 +31,19 @@ export async function loadCatalog(): Promise<Catalog> {
   return (await import('../../demo/catalog.json')).default as Catalog;
 }
 
-export function pickStarters(catalog: Catalog, count = 18): Book[] {
+export function pickStarters(catalog: Catalog, count = 21): Book[] {
   const named = STARTER_TITLES.map((t) => catalog.books.find((b) => b.title === t)).filter((b) => b !== undefined);
   const rest = catalog.books.filter((b) => !named.includes(b) && b.neighbors.length > 0);
   return [...named, ...rest].slice(0, count).map(fromCatalog);
 }
 
 /** The reason, built only from what the catalog says the books share. */
-export function demoReason({ book, sharedThemes }: Recommendation): string {
+export function demoReason({ book, sharedThemes, share }: Recommendation): string {
+  const said = share && share >= 10 ? `${share}% of readers who loved it loved this too. ` : '';
   const isGenre = (theme: string) => book.categories.includes(theme);
   const themes = sharedThemes.filter((t) => !isGenre(t));
-  if (themes.length) return `In common: ${joinWords(themes.slice(0, 3))}.`;
+  if (themes.length) return `${said}In common: ${joinWords(themes.slice(0, 3))}.`;
+  if (said) return said.trim();
   // A genre alone is thin evidence, so it is stated as just that.
   return sharedThemes.length ? `Also ${joinWords(sharedThemes.map((t) => t.toLowerCase()))}.` : '';
 }
@@ -110,10 +112,10 @@ export function createDemoClient(getCatalog = loadCatalog, storage: () => Storag
       edit(id, (e) => {
         e.notes = e.notes.filter((n) => n.id !== noteId);
       }),
-    async recommend(limit) {
+    async recommend(limit, medium) {
       const catalog = await getCatalog();
-      const items = recommendFromCatalog(catalog, read(), limit).map((r) => ({ ...r, why: demoReason(r) }));
-      return { engine: catalog.model.startsWith('placeholder') ? 'placeholder' : 'local', items };
+      const items = recommendFromCatalog(catalog, read(), limit, medium).map((r) => ({ ...r, why: demoReason(r) }));
+      return { engine: catalog.model.startsWith('placeholder') ? 'placeholder' : 'learned', items };
     },
     async loadSample() {
       const catalog = await getCatalog();

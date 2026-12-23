@@ -37,8 +37,8 @@ class Pick:
     why: str = ""
 
 
-def eligible(shelf: Sequence[Book], candidates: Sequence[Book]) -> List[Book]:
-    """Drop owned works in any edition, repeated editions, and the wrong medium."""
+def eligible(shelf: Sequence[Book], candidates: Sequence[Book], any_medium: bool = False) -> List[Book]:
+    """Drop owned works in any edition, repeated editions, and (unless ``any_medium``) the wrong medium."""
     owned_ids = {book["_id"] for book in shelf}
     owned_works = {work_key(book) for book in shelf}
     media = {bool(book.get("is_webnovel")) for book in shelf}
@@ -48,7 +48,7 @@ def eligible(shelf: Sequence[Book], candidates: Sequence[Book]) -> List[Book]:
         key = work_key(book)
         if not key[0] or book["_id"] in owned_ids or key in owned_works:
             continue
-        if len(media) == 1 and bool(book.get("is_webnovel")) not in media:
+        if not any_medium and len(media) == 1 and bool(book.get("is_webnovel")) not in media:
             continue
         if key not in best or _richness(book) > _richness(best[key]):
             best[key] = book
@@ -198,6 +198,38 @@ def _specific(shelf: Sequence[Book], candidates: Sequence[Book], groups: Sequenc
     return np.array(
         [[float(any(g & mine[i][0] and n & mine[i][1] for i in group)) for g, n in theirs] for group in groups]
     )
+
+
+def share_out(parts: Sequence[Tuple[float, Sequence[Pick]]], limit: int) -> List[Pick]:
+    """Merge ranked lists, giving each its share of the places (Sainte-Lague), with the author cap over all."""
+    waiting = [list(picks) for _, picks in parts]
+    seats = [0] * len(parts)
+    authors: Counter = Counter()
+    works: set = set()
+    chosen: List[Pick] = []
+    while len(chosen) < limit and any(waiting):
+        part = max(
+            (i for i, picks in enumerate(waiting) if picks), key=lambda i: (parts[i][0] / (2 * seats[i] + 1), -i)
+        )
+        pick = waiting[part].pop(0)
+        author, work = fold(pick.book.get("author") or ""), work_key(pick.book)
+        if work in works or (author and author != "unknown author" and authors[author] >= MAX_PER_AUTHOR):
+            continue
+        works.add(work)
+        authors[author] += 1
+        seats[part] += 1
+        chosen.append(pick)
+    return chosen
+
+
+def from_readers(book: Book, anchor: Book, percent: int) -> Pick:
+    """A pick made from what other readers loved, with the share of them that loved both."""
+    mine = {theme.lower() for theme in themes_of(book)}
+    shared = [theme for theme in themes_of(anchor) if theme.lower() in mine][:4]
+    why = f"{percent}% of readers who loved {anchor['title']} loved this too."
+    if shared:
+        why += f" They share {_join(shared[:3])}."
+    return Pick(book=book, because_of=[anchor], shared_themes=shared, why=why)
 
 
 def explain(book: Book, column: np.ndarray, shelf: Sequence[Book]) -> Pick:

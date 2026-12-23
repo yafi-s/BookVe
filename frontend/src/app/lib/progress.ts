@@ -1,4 +1,4 @@
-import type { ShelfBook, ShelfPatch, Status } from '../client/types';
+import type { Book, ShelfBook, ShelfPatch, Status } from '../client/types';
 
 /** Share of the book read, 0 to 1. null when it is in progress but its length is unknown. */
 export function fractionRead(entry: Pick<ShelfBook, 'status' | 'pagesRead' | 'book'>): number | null {
@@ -38,10 +38,16 @@ export const STATUS_ORDER: Status[] = ['Reading', 'To Read', 'Completed'];
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
 
+export const isSeries = (book: Pick<Book, 'kind'>) => book.kind !== undefined && book.kind !== 'book';
+/** What a reader counts in: pages of a book, chapters of a series. */
+export const unitOf = (book: Pick<Book, 'kind'>) => (isSeries(book) ? 'chapter' : 'page');
+/** "Page 12" or "Chapter 12". */
+export const place = (entry: Pick<ShelfBook, 'book' | 'pagesRead'>) => `${isSeries(entry.book) ? 'Chapter' : 'Page'} ${entry.pagesRead}`;
+
 export function progressText(entry: ShelfBook): string {
   const { pages } = entry.book;
   if (entry.status === 'Completed') return 'Finished';
-  if (entry.status === 'To Read') return pages ? `Not started, ${plural(pages, 'page')}` : 'Not started';
-  if (!pages) return entry.pagesRead ? `On page ${entry.pagesRead}, length unknown` : 'Reading, length unknown';
-  return `Page ${entry.pagesRead} of ${pages}, ${Math.round((entry.pagesRead / pages) * 100)}%`;
+  if (entry.status === 'To Read') return pages ? `Not started, ${plural(pages, unitOf(entry.book))}` : 'Not started';
+  if (!pages) return entry.pagesRead ? `On ${place(entry).toLowerCase()}, length unknown` : 'Reading, length unknown';
+  return `${place(entry)} of ${pages}, ${Math.round((entry.pagesRead / pages) * 100)}%`;
 }

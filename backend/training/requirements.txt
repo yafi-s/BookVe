@@ -1,0 +1,6 @@
+-r ../requirements.txt
+torch==2.5.1
+xgboost==3.5.0
+pandas==3.1.2
+scipy
+pyarrow
