@@ -31,9 +31,6 @@ backend/.tmp_*.py
 
 # Debug, test, and artifacts
 backend-debug/
-backend/test_*.py
-backend/tests/
-tests/
 *.coverage
 coverage.xml
 
@@ -80,13 +77,12 @@ frontend/.env
 docker-data/
 
 # Ops/deployment (excluded from public repo)
-.github/
-docker-compose*.yml
-backend/Dockerfile
-frontend/Dockerfile
 nginx/
 monitoring/
 scripts/
 deploy.sh
 start.sh
 todo.txt
+
+# Downloaded embedding model
+backend/models/

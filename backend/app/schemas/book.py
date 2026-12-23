@@ -1,6 +1,13 @@
 from datetime import datetime
-from typing import List, Optional
-from pydantic import BaseModel, Field
+from typing import List, Literal, Optional
+
+from pydantic import BaseModel, Field, StringConstraints
+from typing_extensions import Annotated
+
+Status = Literal["To Read", "Reading", "Completed"]
+NoteText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=5000)]
+ShortText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)]
+
 
 class BookBase(BaseModel):
     isbn: str
@@ -8,23 +15,31 @@ class BookBase(BaseModel):
     author: str
     total_pages: int
     cover_image_url: Optional[str] = None
+    categories: List[str] = []
+    published_year: Optional[int] = None
+    source: Optional[str] = None
+
 
 class BookAdd(BaseModel):
-    isbn: Optional[str] = None
-    title: Optional[str] = None
-    author: Optional[str] = None
+    isbn: Optional[Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]] = None
+    title: Optional[ShortText] = None
+    author: Optional[ShortText] = None
+
 
 class BookUpdate(BaseModel):
-    pages_read: Optional[int] = None
-    status: Optional[str] = None
+    pages_read: Optional[int] = Field(None, ge=0, le=1_000_000)
+    status: Optional[Status] = None
+
 
 class NoteCreate(BaseModel):
-    text: str
+    text: NoteText
+
 
 class NoteResponse(BaseModel):
     note_id: str
     text: str
     created_at: datetime
+
 
 class UserBookResponse(BaseModel):
     id: str
@@ -37,22 +52,42 @@ class UserBookResponse(BaseModel):
     last_updated: datetime
     book_metadata: Optional[BookBase] = None
 
-class BookSearchResult(BaseModel):
-    isbn: str
-    title: str
-    author: str
-    total_pages: int
-    cover_image_url: Optional[str] = None
+
+class BookSearchResult(BookBase):
     description: Optional[str] = None
-    source: Optional[str] = "google"  # "google", "anilist", "webnovel"
+    source: Optional[str] = "google"
     is_webnovel: Optional[bool] = False
     rating: Optional[str] = None
     published_date: Optional[str] = None
     publisher: Optional[str] = None
-    categories: Optional[List[str]] = None
+
 
 class DashboardResponse(BaseModel):
     books: List[UserBookResponse]
     total_books: int
     reading_count: int
-    completed_count: int 
+    completed_count: int
+
+
+class ShelfReference(BaseModel):
+    book_id: str
+    title: Optional[str] = None
+
+
+class Recommendation(BaseModel):
+    id: str
+    title: str
+    author: str
+    total_pages: int
+    published_year: Optional[int] = None
+    categories: List[str]
+    cover_image_url: Optional[str] = None
+    description: Optional[str] = None
+    why: str
+    because_of: List[ShelfReference]
+    shared_themes: List[str]
+
+
+class RecommendationsResponse(BaseModel):
+    engine: Literal["local", "lexical", "llm"]
+    recommendations: List[Recommendation]

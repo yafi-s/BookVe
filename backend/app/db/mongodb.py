@@ -1,53 +1,44 @@
-from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
-from typing import Optional
 import logging
+from datetime import timedelta
+from typing import Optional
+
+from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 
 logger = logging.getLogger(__name__)
+
+ENRICHMENT_TTL = timedelta(days=7)
+
 
 class MongoDB:
     client: Optional[AsyncIOMotorClient] = None
     database: Optional[AsyncIOMotorDatabase] = None
 
+
 mongodb = MongoDB()
 
-async def connect_to_mongo(db_url: str, db_name: str):
-    """Create database connection."""
-    try:
-        mongodb.client = AsyncIOMotorClient(db_url)
-        mongodb.database = mongodb.client[db_name]
-        
-        # Test the connection
-        await mongodb.client.server_info()
-        logger.info("Connected to MongoDB successfully")
-        
-        # Create indexes
-        await create_indexes()
-        
-    except Exception as e:
-        logger.error(f"Could not connect to MongoDB: {e}")
-        raise
 
-async def close_mongo_connection():
-    """Close database connection."""
+async def connect_to_mongo(db_url: str, db_name: str) -> None:
+    mongodb.client = AsyncIOMotorClient(db_url, serverSelectionTimeoutMS=10_000)
+    mongodb.database = mongodb.client[db_name]
+    await mongodb.client.server_info()
+    await create_indexes()
+    logger.info("Connected to MongoDB")
+
+
+async def close_mongo_connection() -> None:
     if mongodb.client:
         mongodb.client.close()
-        logger.info("Disconnected from MongoDB")
 
-async def create_indexes():
-    """Create database indexes for better performance."""
-    # Index for user_books collection
-    user_books_collection = mongodb.database.user_books
-    await user_books_collection.create_index([("user_id", 1)])
-    await user_books_collection.create_index([("book_ref_id", 1)])
-    await user_books_collection.create_index([("user_id", 1), ("book_ref_id", 1)], unique=True)
-    
-    # Index for global_book_metadata collection
-    book_metadata_collection = mongodb.database.global_book_metadata
-    await book_metadata_collection.create_index([("_id", 1)])  # ISBN as _id
-    await book_metadata_collection.create_index([("last_api_update", 1)])
-    
-    logger.info("Database indexes created successfully")
+
+async def create_indexes() -> None:
+    db = mongodb.database
+    # Also serves lookups by user_id alone.
+    await db.user_books.create_index([("user_id", 1), ("book_ref_id", 1)], unique=True)
+    await db.global_book_metadata.create_index([("author", 1)])
+    await db.global_book_metadata.create_index([("categories", 1)])
+    await db.global_book_metadata.create_index([("last_api_update", 1)])
+    await db.enrichment_log.create_index([("at", 1)], expireAfterSeconds=int(ENRICHMENT_TTL.total_seconds()))
+
 
 def get_database() -> AsyncIOMotorDatabase:
-    """Get database instance."""
-    return mongodb.database 
+    return mongodb.database
