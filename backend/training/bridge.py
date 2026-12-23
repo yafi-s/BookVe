@@ -114,7 +114,13 @@ class Bridge:
     def series_for_books(self) -> np.ndarray:
         found = self.readers @ self.reach.T
         found = found / found.max()
-        return np.where(found > 0, found + 0.02 * _top(self.topics), 0)
+        topics = 0.02 * _top(self.topics)
+        linked = np.where(found > 0, found + topics, 0)
+        # Books that share no readers with any manga go by topic, the better known series first.
+        alone = ~(found > 0).any(axis=1)
+        reach = self.series.numbers["reach"]
+        linked[alone] = topics[alone] * reach / reach.max()
+        return linked
 
     def books_for_series(self) -> np.ndarray:
         works = self.data.works

@@ -2,11 +2,13 @@
 import numpy as np
 import pytest
 
+from app.core.enrichment import _find_cover
 from app.recommender import ranking
 from app.recommender.learned import trees
 from app.recommender.learned.engine import DATA, Engine, engine
 from app.recommender.learned.library import SERIES, Library, load_entries
 from app.seed import load_catalog, seed_database, seed_library
+from tests.fakes import google_volume
 from tests.test_recommendations_api import CARD, recommend
 
 
@@ -168,6 +170,19 @@ async def test_asking_for_the_other_medium_crosses_over(client, session, own, li
     picks = (await recommend(client, session, limit=6, kind=kind))["recommendations"]
     assert len(picks) == 6
     assert all((pick["kind"] == "book") == (kind == "books") for pick in picks)
+
+
+async def test_a_series_gets_the_cover_of_one_of_its_volumes(client, upstream, db, library):
+    item = {"id": by_title("Tower of God", "manhwa"), "title": "Tower of God", "author": "SIU", "cover_image_url": None}
+    upstream.google = lambda query: [
+        google_volume("1", "The Tower of God: A Novel", "Someone"),
+        google_volume("2", "Tower of God Volume One", "S.I.U.", categories=["Comics & Graphic Novels"]),
+        google_volume("3", "Tower of God, Vol. 2", "S.I.U.", categories=["Comics & Graphic Novels"]),
+    ]
+    await _find_cover(db, item)
+    assert upstream.calls[-1]["query"] == "Tower of God Vol. 1 SIU"
+    stored = await db.global_book_metadata.find_one({"_id": item["id"]})
+    assert stored["cover_image_url"] == "https://covers.test/3.jpg"
 
 
 async def test_an_unknown_book_still_counts(client, session, own, library, seed_book):
