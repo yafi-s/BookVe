@@ -57,16 +57,86 @@ def test_finished_books_count_more_than_wished_for_ones():
     assert ranking.score(shelf, [book("x"), book("y")], evidence).argmax() == 0
 
 
-def test_author_cap_and_diversity():
+def one_taste(candidates, scores, pairwise, limit):
+    """choose() for a one-book shelf whose evidence is ``scores``."""
+    picks = ranking.choose([book("s", status="Completed")], candidates, np.array([scores]), pairwise, limit)
+    return [i for i, _ in picks]
+
+
+def test_author_cap_and_diversity(monkeypatch):
     candidates = [book(str(i), f"T{i}", "Same" if i < 5 else f"Other{i}") for i in range(10)]
-    chosen = ranking.diversify(candidates, np.arange(10, 0, -1.0), lambda pool: np.eye(len(pool)), 6)
+    chosen = one_taste(candidates, np.arange(10, 0, -1.0), lambda pool: np.eye(len(pool)), 6)
     assert sum(i < 5 for i in chosen) == ranking.MAX_PER_AUTHOR
     assert len(set(chosen)) == 6
 
+    monkeypatch.setattr(ranking, "DIVERSITY", 0.5)
     twin = np.eye(3)
     twin[0, 1] = twin[1, 0] = 1.0
     others = [book(str(i), author=f"A{i}") for i in range(3)]
-    assert ranking.diversify(others, np.array([1.0, 0.99, 0.95]), lambda _: twin, 2, diversity=0.5) == [0, 2]
+    assert one_taste(others, np.array([1.0, 0.99, 0.95]), lambda _: twin, 2) == [0, 2]
+
+
+def test_seats_follow_the_weight_of_each_taste():
+    """Two agreeing books and one that disagrees: four slots and two."""
+    likes_first = [3.0, 2.9, 2.8, 2.7, 2.6, 2.5, 0, 0, 0, 0, 0, 0]
+    evidence = np.array([likes_first, likes_first, likes_first[::-1]])
+    candidates = [book(str(i), f"T{i}", f"A{i}") for i in range(12)]
+    shelf = [book(s, s, s, status="Completed") for s in "abc"]
+    assert ranking.tastes(shelf, evidence) == [[0, 1], [2]]
+    picks = ranking.choose(shelf, candidates, evidence, lambda pool: np.eye(len(pool)), 6)
+    assert [rows for _, rows in picks].count([0, 1]) == 4
+    assert all((i < 6) == (rows == [0, 1]) for i, rows in picks)
+
+    shelf[2]["status"] = "To Read"
+    lighter = ranking.choose(shelf, candidates, evidence, lambda pool: np.eye(len(pool)), 6)
+    assert [rows for _, rows in lighter].count([2]) == 1
+
+
+def test_a_genre_alone_or_a_theme_alone_is_not_a_specific_link():
+    shelf = [book("s", "Dune", "Herbert", categories=["Science Fiction"], themes=["religion"])]
+    candidates = [
+        book("genre", author="X", categories=["Science Fiction"], themes=["robots"]),
+        book("theme", author="X", categories=["History"], themes=["religion"]),
+        book("both", author="X", categories=["Science Fiction"], themes=["religion"]),
+        book("author", author="Herbert", categories=["Science Fiction"]),
+    ]
+    assert ranking._specific(shelf, candidates, [[0]]).tolist() == [[0, 0, 1, 1]]
+
+
+def on_catalog(names, vectors=None, **options):
+    catalog = [{**b, "_id": b["id"]} for b in load_catalog()]
+    row = {b["_id"]: i for i, b in enumerate(catalog)}
+    shelf = [{**catalog[row[f"seed_{name}"]], "status": "Completed"} for name in names]
+    candidates = ranking.eligible(shelf, catalog)
+    if vectors is not None:
+        vectors = vectors[[row[b["_id"]] for b in [*shelf, *candidates]]]
+    return rank(shelf, candidates, vectors, 6, **options)
+
+
+def check_mixed_shelf(vectors, science_fiction):
+    """Each of three unrelated books gets two suggestions; one used to take most of them."""
+    picks = on_catalog(["dune", "the-night-circus", "beloved"], vectors)
+    anchors = [pick.because_of[0]["title"] for pick in picks]
+    assert {title: anchors.count(title) for title in anchors} == {"Dune": 2, "The Night Circus": 2, "Beloved": 2}
+    for_dune = [p.book["categories"] for p in picks if p.because_of[0]["title"] == "Dune"]
+    assert sum("Science Fiction" in categories for categories in for_dune) == science_fiction
+    return picks
+
+
+def check_single_taste_shelves(vectors):
+    """With one taste the ranking is exactly what it was before shelves were split."""
+    for names in (
+        ["dune", "foundation", "hyperion"],
+        ["and-then-there-were-none", "the-big-sleep", "the-hound-of-the-baskervilles"],
+        ["pride-and-prejudice", "emma", "persuasion"],
+    ):
+        now, before = on_catalog(names, vectors), on_catalog(names, vectors, split_tastes=False)
+        assert [p.book["_id"] for p in now] == [p.book["_id"] for p in before]
+
+
+def test_shelves_with_the_lexical_engine():
+    check_mixed_shelf(None, science_fiction=1)
+    check_single_taste_shelves(None)
 
 
 def test_medium_follows_a_single_medium_shelf():
@@ -131,6 +201,16 @@ def test_real_model_separates_near_from_far():
         ["A galactic empire collapses.", "A space empire falls apart.", "How to bake sourdough bread."]
     )
     assert dune @ foundation > dune @ cookbook + 0.1
+
+
+@pytest.mark.model
+def test_shelves_with_the_local_engine():
+    model = embedder_module.Embedder()
+    assert model.load(), "run: python -m app.recommender.embedder"
+    vectors = model.embed([document(b) for b in load_catalog()])
+    picks = check_mixed_shelf(vectors, science_fiction=2)
+    assert all(len(pick.shared_themes) > 1 for pick in picks)  # nothing on a single broad genre
+    check_single_taste_shelves(vectors)
 
 
 @pytest.mark.model

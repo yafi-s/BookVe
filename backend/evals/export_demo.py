@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import base64
 import json
 from pathlib import Path
 
@@ -30,6 +31,10 @@ def main() -> None:
     for matrix in (lexical_scores, semantic):
         np.fill_diagonal(matrix, np.nan)
     evidence = ranking.blend(lexical_scores, semantic)
+    # How alike two books rank the catalogue, which is what groups a shelf into tastes: percent, as
+    # signed bytes, for each pair (row < column) in catalogue order.
+    alike = np.clip(np.round(np.corrcoef(evidence) * 100), -100, 100).astype(np.int8)
+    taste = base64.b64encode(alike[np.triu_indices(len(books), 1)].tobytes()).decode()
     np.fill_diagonal(evidence, -np.inf)
 
     exported = []
@@ -45,10 +50,8 @@ def main() -> None:
         ]
         exported.append({**{field: book[field] for field in FIELDS}, "neighbors": neighbors})
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(
-        json.dumps({"model": MODEL, "books": exported}, ensure_ascii=False, separators=(",", ":")) + "\n",
-        encoding="utf-8",
-    )
+    demo = {"model": MODEL, "taste": taste, "books": exported}
+    OUTPUT.write_text(json.dumps(demo, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"{len(exported)} books -> {OUTPUT}")
 
 

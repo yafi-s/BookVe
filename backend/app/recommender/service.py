@@ -51,7 +51,11 @@ async def recommend(db, user_id: str, limit: int) -> Tuple[Dict[str, Any], List[
 
 
 def rank(
-    shelf: List[Dict[str, Any]], candidates: List[Dict[str, Any]], vectors: Optional[np.ndarray], limit: int
+    shelf: List[Dict[str, Any]],
+    candidates: List[Dict[str, Any]],
+    vectors: Optional[np.ndarray],
+    limit: int,
+    split_tastes: bool = True,
 ) -> List[ranking.Pick]:
     """CPU only. ``vectors`` holds the shelf rows, then the candidate rows."""
     if not candidates:
@@ -59,7 +63,6 @@ def rank(
     split = len(shelf)
     semantic = None if vectors is None else vectors[:split] @ vectors[split:].T
     evidence = ranking.blend(lexical.similarity(shelf, candidates), semantic)
-    scores = ranking.score(shelf, candidates, evidence)
 
     def pairwise(pool: List[int]) -> np.ndarray:
         books = [candidates[i] for i in pool]
@@ -69,8 +72,11 @@ def rank(
             between = (between + rows @ rows.T) / 2
         return between
 
-    chosen = ranking.diversify(candidates, scores, pairwise, limit)
-    return [ranking.explain(candidates[i], evidence[:, i], shelf) for i in chosen]
+    picks = []
+    for i, rows in ranking.choose(shelf, candidates, evidence, pairwise, limit, split_tastes):
+        # The reason comes from the taste the book was picked for.
+        picks.append(ranking.explain(candidates[i], evidence[rows, i], [shelf[row] for row in rows]))
+    return picks
 
 
 async def _load_shelf(db, user_id: str) -> List[Dict[str, Any]]:

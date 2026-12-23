@@ -3,7 +3,8 @@ import { demoReason } from '../client/demoClient';
 import { fitTitle, MAX_SPINE, MIN_SPINE, spineWidth, surname } from './binding';
 import { clothFor, CLOTHS, contrast, inkFor, PLAIN } from './cloth';
 import { fractionRead, progressText, resolvePatch, shelfSentence } from './progress';
-import { recommendFromCatalog, unnamedThemes, type Catalog } from './recommend';
+import catalogJson from '../../demo/catalog.json';
+import { recommendFromCatalog, tastes, unnamedThemes, type Catalog } from './recommend';
 import { searchBooks } from './search';
 import { aBook, anEntry } from './testing';
 
@@ -97,6 +98,33 @@ describe('demo recommender', () => {
   });
   it('drops genres and themes the reason already names', () => {
     expect(unnamedThemes({ book: aBook(), why: 'Both follow Politics closely.', becauseOf: [], sharedThemes: ['politics', 'desert', 'Science Fiction'] })).toEqual(['desert']);
+  });
+});
+
+describe('demo recommender on the real catalog', () => {
+  const real = catalogJson as Catalog;
+  const finished = (...titles: string[]) =>
+    titles.map((title) => {
+      const { id, author, categories = [] } = real.books.find((b) => b.title === title)!;
+      return anEntry({ id: `s-${id}`, book: aBook({ id, title, author, categories }), status: 'Completed' });
+    });
+  const causes = (shelf: ReturnType<typeof finished>) => recommendFromCatalog(real, shelf, 6).map((p) => p.becauseOf[0]!.title);
+
+  it('gives three distinct tastes two picks each, science fiction included', () => {
+    const shelf = finished('Dune', 'The Night Circus', 'Beloved');
+    expect(tastes(real, shelf)).toHaveLength(3);
+    expect(causes(shelf).sort()).toEqual(['Beloved', 'Beloved', 'Dune', 'Dune', 'The Night Circus', 'The Night Circus']);
+    const forDune = recommendFromCatalog(real, shelf, 6).filter((p) => p.becauseOf[0]!.title === 'Dune');
+    expect(forDune.some((p) => p.book.categories.includes('Science Fiction'))).toBe(true);
+  });
+  it.each([
+    [['Dune', 'Foundation', 'Hyperion'], 'Science Fiction'],
+    [['Pride and Prejudice', 'Emma', 'Persuasion'], 'Classics'],
+    [['And Then There Were None', 'The Big Sleep', 'The Hound of the Baskervilles'], 'Mystery'],
+  ])('keeps %j as one taste', (titles, genre) => {
+    const shelf = finished(...titles);
+    expect(tastes(real, shelf)).toHaveLength(1);
+    expect(recommendFromCatalog(real, shelf, 6).filter((p) => p.book.categories.includes(genre)).length).toBeGreaterThanOrEqual(4);
   });
 });
 

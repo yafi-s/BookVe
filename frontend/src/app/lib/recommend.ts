@@ -14,6 +14,8 @@ export interface CatalogBook {
 
 export interface Catalog {
   model: string;
+  /** Base64 of one signed byte per pair of books (first < second, in catalog order): how alike they rank the catalog, in percent. */
+  taste?: string;
   books: CatalogBook[];
 }
 
@@ -28,42 +30,99 @@ export const fromCatalog = (b: CatalogBook): Book => ({
   description: b.description ?? null,
 });
 
+// These follow backend/app/recommender/ranking.py.
 /** Finished books say the most about taste; unread ones only say what someone was curious about. */
-const WEIGHT = { Completed: 1, Reading: 0.9, 'To Read': 0.6 } as const;
+const WEIGHT = { Completed: 1, Reading: 0.8, 'To Read': 0.5 } as const;
+const SAME_TASTE = 20;
+const TASTE_FOCUS = 0.5;
+const SPECIFIC_BONUS = 1;
+const MAX_PER_AUTHOR = 2;
+
+/** Groups shelf books that rank the catalog alike (average linkage). A catalog without that data gives one group. */
+export function tastes(catalog: Catalog, shelf: ShelfBook[]): ShelfBook[][] {
+  if (!catalog.taste) return shelf.length ? [shelf] : [];
+  const bytes = atob(catalog.taste);
+  const size = catalog.books.length;
+  const row = new Map(catalog.books.map((b, i) => [b.id, i]));
+  const alike = (a: ShelfBook, b: ShelfBook) => {
+    const [i, j] = [row.get(a.book.id) ?? -1, row.get(b.book.id) ?? -1].sort((x, y) => x - y) as [number, number];
+    if (i < 0 || i === j) return 0;
+    return (bytes.charCodeAt((i * (2 * size - i - 1)) / 2 + j - i - 1) << 24) >> 24;
+  };
+  const groups = shelf.map((entry) => [entry]);
+  for (;;) {
+    let best = { value: SAME_TASTE, i: -1, j: -1 };
+    for (let i = 0; i < groups.length; i++) {
+      for (let j = i + 1; j < groups.length; j++) {
+        const pairs = groups[i]!.flatMap((a) => groups[j]!.map((b) => alike(a, b)));
+        const value = pairs.reduce((sum, v) => sum + v, 0) / pairs.length;
+        if (value > best.value || (best.i < 0 && value === best.value)) best = { value, i, j };
+      }
+    }
+    if (best.i < 0) return groups;
+    groups[best.i]!.push(...groups.splice(best.j, 1)[0]!);
+  }
+}
+
+interface Cause { entry: ShelfBook; score: number; themes: string[]; specific: boolean }
+
+/** The best weighted neighbour, plus a little for each other shelf book that agrees. */
+const agreement = (causes: Cause[]) => causes.reduce((sum, c, i) => sum + (i === 0 ? c.score : c.score * 0.15), 0);
 
 /**
- * Demo recommender. A candidate scores its best weighted neighbour plus a little for each
- * other shelf book that agrees. Picks are then made one at a time, with a penalty for
- * repeating a cause or an author, so one book cannot explain the whole list.
+ * Demo recommender. Each slot goes to the taste furthest below its share of the shelf, then to
+ * the best book for that taste, with a penalty for repeating a cause or an author.
  */
 export function recommendFromCatalog(catalog: Catalog, shelf: ShelfBook[], limit: number): Recommendation[] {
   const byId = new Map(catalog.books.map((b) => [b.id, b]));
   const owned = new Set(shelf.map((e) => e.book.id));
-  const candidates = new Map<string, { causes: { entry: ShelfBook; score: number; themes: string[] }[] }>();
+  const found = new Map<string, Cause[]>();
 
   for (const entry of shelf) {
-    for (const n of byId.get(entry.book.id)?.neighbors ?? []) {
-      if (owned.has(n.id) || !byId.has(n.id)) continue;
-      const found = candidates.get(n.id) ?? { causes: [] };
-      found.causes.push({ entry, score: n.score * WEIGHT[entry.status], themes: n.shared_themes });
-      candidates.set(n.id, found);
+    const own = byId.get(entry.book.id);
+    for (const n of own?.neighbors ?? []) {
+      const book = byId.get(n.id);
+      if (!book || owned.has(n.id)) continue;
+      const genres = book.categories ?? [];
+      const sameGenre = genres.some((g) => own!.categories?.includes(g));
+      const narrow = book.author === own!.author || n.shared_themes.some((t) => !genres.includes(t));
+      const cause = { entry, score: n.score * WEIGHT[entry.status], themes: n.shared_themes, specific: sameGenre && narrow };
+      found.set(n.id, [...(found.get(n.id) ?? []), cause]);
     }
   }
+  for (const causes of found.values()) causes.sort((a, b) => b.score - a.score || a.entry.book.title.localeCompare(b.entry.book.title));
 
-  const pool = [...candidates].map(([id, { causes }]) => {
-    causes.sort((a, b) => b.score - a.score || a.entry.book.title.localeCompare(b.entry.book.title));
-    const score = causes.reduce((sum, c, i) => sum + (i === 0 ? c.score : c.score * 0.15), 0);
-    return { id, causes, score };
-  });
+  const groups = tastes(catalog, shelf).map((entries) => ({
+    entries,
+    share: entries.reduce((sum, e) => sum + WEIGHT[e.status], 0),
+    seats: 0,
+    pool: [...found].flatMap(([id, all]) => {
+      const causes = all.filter((c) => entries.includes(c.entry));
+      return causes.length ? [{ id, causes, score: TASTE_FOCUS * agreement(causes) + (1 - TASTE_FOCUS) * agreement(all) }] : [];
+    }),
+  }));
+  if (groups.length > 1) {
+    // Books that agree are evidence in themselves; a taste of one book has a single link, so it had better be a narrow one.
+    for (const { entries, pool } of groups) for (const c of pool) if (c.causes.some((x) => x.specific)) c.score += SPECIFIC_BONUS / entries.length;
+  }
 
   const picks: Recommendation[] = [];
   const timesCause = new Map<string, number>();
   const timesAuthor = new Map<string, number>();
-  while (picks.length < limit && pool.length) {
-    const value = (c: (typeof pool)[number]) =>
+  const picked = new Set<string>();
+  while (picks.length < limit) {
+    const open = (g: (typeof groups)[number]) =>
+      g.pool.filter((c) => !picked.has(c.id) && (timesAuthor.get(byId.get(c.id)!.author) ?? 0) < MAX_PER_AUTHOR);
+    const value = (c: { id: string; causes: Cause[]; score: number }) =>
       c.score * 0.8 ** ((timesCause.get(c.causes[0]!.entry.id) ?? 0) + (timesAuthor.get(byId.get(c.id)!.author) ?? 0));
-    pool.sort((a, b) => value(b) - value(a) || a.id.localeCompare(b.id));
-    const pick = pool.shift()!;
+    const due = groups
+      .map((g) => ({ g, best: open(g).sort((a, b) => value(b) - value(a) || a.id.localeCompare(b.id))[0], claim: g.share / (2 * g.seats + 1) }))
+      .filter((x) => x.best)
+      .sort((a, b) => b.claim - a.claim || value(b.best!) - value(a.best!))[0];
+    if (!due) break;
+    const pick = due.best!;
+    due.g.seats += 1;
+    picked.add(pick.id);
     const book = byId.get(pick.id)!;
     const [first, second] = pick.causes;
     const causes = second && second.score >= first!.score * 0.7 ? [first!, second] : [first!];
