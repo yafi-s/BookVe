@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from typing import Any, Dict, Mapping
 
 import numpy as np
@@ -44,18 +43,31 @@ def _depth(tree: Dict[str, Any]) -> int:
     return int(depth.max())
 
 
+class Forest:
+    """The packed trees, laid out for reading: each level of all trees and rows is one pass over flat arrays."""
+
+    def __init__(self, trees: Mapping[str, np.ndarray]) -> None:
+        self._feature = trees["feature"].astype(np.intp)
+        self._threshold = trees["threshold"]
+        self._left, self._right = trees["left"].astype(np.intp), trees["right"].astype(np.intp)
+        self._missing_left = trees["missing_left"]
+        self._roots = trees["roots"].astype(np.intp)
+        self._depth = int(trees["depth"])
+
+    def predict(self, rows: np.ndarray) -> np.ndarray:
+        """One score per row: the sum of the leaves it lands in."""
+        flat = np.ascontiguousarray(rows, dtype=np.float32).ravel()
+        gaps = bool(np.isnan(flat).any())
+        start = np.repeat(np.arange(len(rows)) * rows.shape[1], len(self._roots))
+        node = np.tile(self._roots, len(rows))
+        for _ in range(self._depth):
+            value = flat.take(self._feature.take(node) + start)
+            right = value >= self._threshold.take(node)
+            if gaps:
+                right = np.where(np.isnan(value), ~self._missing_left.take(node), right)
+            node = np.where(right, self._right.take(node), self._left.take(node))
+        return self._threshold.take(node).reshape(len(rows), -1).sum(axis=1)
+
+
 def predict(trees: Mapping[str, np.ndarray], rows: np.ndarray) -> np.ndarray:
-    """One score per row: the sum of the leaves it lands in."""
-    rows = rows.astype(np.float32, copy=False)
-    node = np.broadcast_to(trees["roots"], (len(rows), len(trees["roots"]))).copy()
-    row = np.arange(len(rows))[:, None]
-    for _ in range(int(trees["depth"])):
-        value = rows[row, trees["feature"][node]]
-        go_left = np.where(np.isnan(value), trees["missing_left"][node], value < trees["threshold"][node])
-        node = np.where(go_left, trees["left"][node], trees["right"][node])
-    return trees["threshold"][node].sum(axis=1)
-
-
-def load(path: str) -> Dict[str, Any]:
-    with open(path, encoding="utf-8") as file:
-        return json.load(file)
+    return Forest(trees).predict(rows)

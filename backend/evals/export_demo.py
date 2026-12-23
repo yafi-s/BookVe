@@ -8,7 +8,7 @@ from __future__ import annotations
 import base64
 import json
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
 
 import numpy as np
 
@@ -19,33 +19,52 @@ from app.seed import load_catalog
 
 OUTPUT = Path(__file__).parents[2] / "frontend" / "src" / "demo" / "catalog.json"
 NEIGHBORS, ACROSS = 20, 8
-# The most read of each kind that have a cover to show, or any for manhwa, where few do.
-SHOWN = {"manga": 60, "manhwa": 40, "light novel": 12, "manhua": 4}
+SHOWN = {"manga": 110, "manhwa": 60, "light novel": 15, "manhua": 5}
+NO_COVER = 60  # places a title gives up for having no cover to show
 
 
 def choose_series() -> List[Dict[str, Any]]:
+    """The most read of each kind, preferring those with a cover."""
     chosen: List[Dict[str, Any]] = []
     for kind, count in SHOWN.items():
-        of_kind = [entry for entry in load_entries() if entry["kind"] == kind]
-        covered = [entry for entry in of_kind if entry.get("cover_image_url")]
-        bare = [entry for entry in of_kind[:count] if not entry.get("cover_image_url")]
-        chosen += (covered[:count] if kind == "manga" else [*covered[: count // 2], *bare])[:count]
+        ranked = enumerate(entry for entry in load_entries() if entry["kind"] == kind)
+        ordered = sorted(ranked, key=lambda item: item[0] + NO_COVER * ("cover_image_url" not in item[1]))
+        chosen += [entry for _, entry in ordered[:count]]
     return chosen
 
 
-def links(engine: Engine, titles: List[Dict[str, Any]]) -> np.ndarray:
-    """How strongly each title leads to each other one. 0 where the models see nothing."""
+def links(engine: Engine, titles: List[Dict[str, Any]]) -> Tuple[np.ndarray, np.ndarray]:
+    """(how strongly each title leads to each other one, how alike two titles are in percent)."""
     size = len(titles)
     places = [engine.place({**title, "_id": title["id"]}) for title in titles]
-    column = {title["id"]: i for i, title in enumerate(titles)}
-    matrix = np.zeros((size, size), np.float32)
-    for row, place in enumerate(places):
-        for want_series in (False, True):
-            found = engine.suggest([place], np.ones(1), want_series, depth=4000)
-            hits = [column[item.id] for item in found if item.id in column and item.id != titles[row]["id"]]
-            # The order is what the models are trained to get right, so the order is what is exported.
-            matrix[row, hits] = 3 * 0.9 ** np.arange(len(hits))
-    return matrix
+    series = np.array([place.is_series for place in places])
+    numbers = np.array([place.number for place in places])
+    books, comics = np.flatnonzero(~series), np.flatnonzero(series)
+    model, column = engine.books, {int(engine.books.work_of[numbers[i]]): i for i in np.flatnonzero(~series)}
+    only = np.zeros(model.works, dtype=bool)
+    only[list(column)] = True
+
+    strength = np.zeros((size, size), np.float32)
+    for row in books:
+        works, score, _ = model.standard(numbers[[row]], only)
+        strength[row, [column[work] for work in works.tolist()]] = np.maximum(score, 0)
+    for row in comics:
+        found = engine.series.like(numbers[[row]], np.ones(1))[0][numbers[comics]]
+        strength[row, comics] = 3 * found / max(found.max(), 1e-9)
+    # Across, a strong link counts for half: there is less to go on.
+    for row in books:
+        found = engine.series.for_books(model.work_of[numbers[[row]]], np.ones(1))[0][numbers[comics]]
+        strength[row, comics] = 1.5 * found / max(found.max(), 1e-9)
+    for row in comics:
+        found = engine.series.books_for(numbers[[row]], np.ones(1))[0][model.work_of[numbers[books]]]
+        strength[row, books] = 1.5 * found / max(found.max(), 1e-9)
+    np.fill_diagonal(strength, 0)
+
+    alike = np.full((size, size), -1.0)
+    alike[np.ix_(books, books)] = np.corrcoef(model.tastes(numbers[books]))
+    leads = strength[np.ix_(comics, comics)] + 3 * np.eye(len(comics))
+    alike[np.ix_(comics, comics)] = np.corrcoef(leads)
+    return strength, np.clip(np.round(alike * 100), -100, 100).astype(np.int8)
 
 
 def main() -> None:
@@ -53,14 +72,15 @@ def main() -> None:
     if not engine.load():
         raise SystemExit("the learned recommender is unavailable")
     titles = [{**book, "kind": "book"} for book in load_catalog()] + choose_series()
-    series = np.array([title["kind"] in SERIES for title in titles])
-    strength = links(engine, titles)
-
-    # How alike two titles are in what they lead to, which is what groups a shelf into tastes: percent, as
-    # signed bytes, for each pair (row < column) in catalogue order.
-    own = strength + 3 * np.eye(len(titles), dtype=np.float32)
-    unit = own / np.linalg.norm(own, axis=1, keepdims=True)
-    alike = np.where(series[:, None] == series, np.clip(np.round(unit @ unit.T * 100), 0, 100), -100).astype(np.int8)
+    while True:
+        series = np.array([title["kind"] in SERIES for title in titles])
+        strength, alike = links(engine, titles)
+        # The full library has company for every series; this small selection leaves some with almost none.
+        lonely = series & ((strength[:, series] > 0).sum(axis=1) < 4)
+        if not lonely.any():
+            break
+        titles = [title for title, alone in zip(titles, lonely, strict=True) if not alone]
+    # Alike titles are one taste. Signed bytes for each pair (row < column) in catalogue order.
     taste = base64.b64encode(alike[np.triu_indices(len(titles), 1)].tobytes()).decode()
 
     exported = []

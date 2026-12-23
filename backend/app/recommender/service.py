@@ -102,7 +102,7 @@ async def _learned(db, shelf, recent, places, weights, series: bool, wanted: int
         if item.reader_share and item.reader_share >= MIN_SHARE:
             picks.append(ranking.from_readers(documents[item.id], rows[int(np.argmax(item.links))], item.reader_share))
         else:
-            picks.append(ranking.explain(documents[item.id], item.links, rows))
+            picks.append(ranking.explain(documents[item.id], item.links, rows, basis=""))
     return picks
 
 

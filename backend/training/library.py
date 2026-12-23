@@ -1,6 +1,6 @@
 """library.json.gz: the titles the models can suggest, and checksums of everything the app loads.
 
-    python -m training.library --covers    # look up covers at Open Library first (an hour, politely)
+    python -m training.library --covers    # look up covers at Open Library first (an hour or two, politely)
     python -m training.library
 
 Facts and labels only. No publisher's or site's description is copied.
@@ -75,35 +75,51 @@ def book_covers(data: Data) -> None:
         time.sleep(1.2)
 
 
-def series_covers(series: Series, limit: int = 2000) -> None:
-    """The same for the best-known series, by exact title and author."""
+_VOLUME = re.compile(
+    r"[\s,:(\[-]*(?:vol(?:ume)?\.?|v\.|#|omnibus)?\s*#?0*(\d{1,3})\b.*$|\s*\((?:comic|manga)\).*$", re.I
+)
+
+
+def _best_cover(entry: Any, matches: List[Dict[str, Any]]) -> int:
+    """The lowest numbered volume with this very title. Authors are often listed in their own script, so
+    either a volume number or the author's name has to back the title up."""
+    names = {squash(name) for name in (entry.title_english, entry.title, *entry.aliases) if isinstance(name, str)}
+    surnames = [squash(author.split(",")[0]) for author in entry.authors]
+    found = []
+    for match in matches:
+        title = match.get("title", "")
+        volume = _VOLUME.search(title)
+        same = squash(title) in names or (volume and squash(title[: volume.start()]) in names)
+        author = squash(" ".join(match.get("author_name") or []))
+        known = any(name and name in author for name in surnames)
+        if same and (volume or known) and match.get("cover_i", 0) > 0:
+            number = int(volume[1]) if volume and volume[1] else 500
+            found.append((number, match["cover_i"]))
+    return min(found)[1] if found else 0
+
+
+def series_covers(series: Series, manga: int = 600, manhwa: int = 300) -> None:
+    """The same for the best-known series, by title."""
     found = _saved("series_covers.json")
     table = series.table
-    popular = list(dict.fromkeys([*table.index[:1500], *table.index[table.type == "Manhwa"][:500]]))
-    for row in popular[:limit]:
+    rows = [*table.index[:manga], *table.index[table.type == "Manhwa"][:manhwa]]
+    for row in sorted(dict.fromkeys(rows), key=lambda row: found.get(table.mal_id[row]) is not None):
         entry = table.loc[row]
         if entry.mal_id in found:
             continue
-        names = [name for name in (entry.title_english, entry.title) if isinstance(name, str) and name]
-        query = urllib.parse.urlencode({"title": names[0], "limit": 12, "fields": "title,author_name,cover_i"})
+        name = entry.title_english if isinstance(entry.title_english, str) and entry.title_english else entry.title
+        query = urllib.parse.urlencode({"title": name, "limit": 60, "fields": "title,author_name,cover_i"})
         reply = _get(f"https://openlibrary.org/search.json?{query}")
         if reply is None:
             continue
-        surnames = [squash(author.split(",")[0]) for author in entry.authors]
-        found[entry.mal_id] = 0
-        for match in reply["docs"]:
-            title = squash(re.sub(r"[,:(]?\s*(vol(ume)?\.?|#)\s*\d+.*$", "", match.get("title", ""), flags=re.I))
-            author = squash(" ".join(match.get("author_name") or []))
-            same = title in {squash(name) for name in names} and any(name and name in author for name in surnames)
-            if same and match.get("cover_i", 0) > 0:
-                found[entry.mal_id] = match["cover_i"]
-                break
+        found[entry.mal_id] = _best_cover(entry, reply["docs"])
         (WORK / "series_covers.json").write_text(json.dumps(found))
         time.sleep(0.8)
 
 
 def _known(entry: Dict[str, Any]) -> Dict[str, Any]:
-    return {key: value for key, value in entry.items() if value not in (None, 0, [], "")}
+    """Without what is not known. The first title is number 0, which is known."""
+    return {key: value for key, value in entry.items() if key == "number" or value not in (None, 0, [], "")}
 
 
 def _number(value: float) -> Optional[int]:
@@ -117,7 +133,7 @@ def books(data: Data) -> List[Dict[str, Any]]:
     loved, table = np.asarray(data.loved.sum(0)).ravel(), data.books
     entries = []
     for book in np.argsort(-loved, kind="stable"):
-        if data.works.hidden_books[book]:
+        if data.works.hidden_books[book] and book not in seeds:  # a starter book is known, even one never suggested
             continue
         cover = covers.get(str(book + 1))
         entry = {

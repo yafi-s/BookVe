@@ -12,27 +12,35 @@ from tests.conftest import MONGO_URL
 from tests.fakes import FakeEmbedder, anilist_novel
 
 
-@pytest.mark.parametrize("ready", [True, False])
-async def test_start_up_seeds_and_embeds_and_survives_a_missing_model(mongo_available, monkeypatch, ready):
+@pytest.mark.parametrize(
+    "ready,learned,name_of_engine", [(True, True, "learned"), (True, False, "local"), (False, False, "lexical")]
+)
+async def test_start_up_loads_what_there_is(mongo_available, monkeypatch, ready, learned, name_of_engine):
+    if not learned:
+        monkeypatch.setattr(main.engine, "load", lambda: False)
     fake = FakeEmbedder()
     fake.ready = ready
     name = f"bookve_test_{uuid.uuid4().hex[:12]}"
     monkeypatch.setattr(main, "embedder", fake)
     monkeypatch.setattr("app.recommender.vectors.embedder", fake)
+    monkeypatch.setattr("app.recommender.service.embedder", fake)
     monkeypatch.setattr(settings, "MONGODB_URL", MONGO_URL)
     monkeypatch.setattr(settings, "DATABASE_NAME", name)
     async with main.lifespan(main.app):
         db = mongodb.get_database()
         try:
             assert await db.global_book_metadata.count_documents({"source": "seed"}) == len(load_catalog())
-            expected = len(load_catalog()) if ready else 0
-            for _ in range(100):
-                if await db.book_vectors.count_documents({}) == expected:
+            vectors = len(load_catalog()) if ready else 0
+            for _ in range(200):  # the rest happens in the background
+                stored = await db.global_book_metadata.count_documents({"source": "library"})
+                engine = (await main.health_check())["engine"]
+                embedded = await db.book_vectors.count_documents({})
+                if stored > 15_000 and engine == name_of_engine and embedded == vectors:
                     break
                 await asyncio.sleep(0.05)
-            assert await db.book_vectors.count_documents({}) == expected
-            assert (await main.health_check())["engine"] == ("local" if ready else "lexical")
+            assert (stored > 15_000, engine, embedded) == (True, name_of_engine, vectors)
         finally:
+            main.engine.ready = False
             await mongodb.mongodb.client.drop_database(name)
 
 

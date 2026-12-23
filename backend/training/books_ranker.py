@@ -172,21 +172,24 @@ def report(data: Data, split: str, packed: Dict[str, np.ndarray], show: bool = T
     closed = shown | works.hidden
     names = ("knn", "ease", "transformer")
     scores = {name: np.zeros(answers.shape, np.float32) for name in ("popularity", "topics", *names, "trees")}
-    topics = data.topics.astype(np.float32)
+    topics, served = data.topics.astype(np.float32), []
     for row, (_, shelf) in enumerate(data.splits[split]):
         found = model.candidates(np.array(shelf))
         for column, name in zip((0, 2, 4), names, strict=True):
             scores[name][row] = -np.inf
             scores[name][row, found.works] = found.features[:, column]
         scores["trees"][row] = -np.inf
-        scores["trees"][row, found.works] = trees.predict(model._trees, found.features)
+        scores["trees"][row, found.works] = model.rate(found.features)
+        served.append([choice.work for choice in model.choose(np.array(shelf), np.ones(len(shelf)), 6)])
         scores["topics"][row] = works.best_volume(np.asarray(topics[shelf].sum(0) @ topics.T))[0]
     scores["popularity"][:] = works.popularity
     tail = closed.copy()
     tail[:, np.argsort(-np.where(works.hidden, -1, works.popularity))[:300]] = True
+    tops = {name: best_six(score, closed) for name, score in scores.items()}
+    tops["served"] = np.array(served)
     results = {}
-    for name, score in scores.items():
-        top = best_six(score, closed)
+    for name, top in tops.items():
+        score = scores["trees" if name == "served" else name]
         found = measure(top, shown, answers, works)
         found["tail ndcg@6"] = measure(best_six(score, tail), shown, answers & ~tail, works)["ndcg@6"]
         results[name] = {**found, "distinct": len(np.unique(top))}
@@ -196,12 +199,29 @@ def report(data: Data, split: str, packed: Dict[str, np.ndarray], show: bool = T
     return results
 
 
+def compare(results: Dict[str, Dict]) -> None:
+    """What the app shows against each other system, reader by reader."""
+    rng = np.random.default_rng(0)
+    for other in ("trees", "transformer", "knn", "popularity"):
+        gap = results["served"]["ndcg@6"] - results[other]["ndcg@6"]
+        means = gap[rng.integers(0, len(gap), (2000, len(gap)))].mean(1)
+        low, high = np.percentile(means, [2.5, 97.5])
+        print(f"served - {other}: {gap.mean():+.3f} nDCG@6, 95% interval {low:+.3f} to {high:+.3f}")
+
+
 def main() -> None:
     global _model
     parser = argparse.ArgumentParser()
     parser.add_argument("--test", action="store_true")
+    parser.add_argument("--only-report", action="store_true", help="score the trained file, do not train")
     options = parser.parse_args()
     data = Data()
+    if options.only_report:
+        packed = dict(np.load(DATA / "books.npz"))
+        report(data, "val", packed)
+        if options.test:
+            compare(report(data, "test", packed))
+        return
     packed = arrays(data)
     _model = BookModel(packed)
     found, rows, answers = examples(data, "rank")
@@ -213,13 +233,7 @@ def main() -> None:
     print(f"books.npz {(DATA / 'books.npz').stat().st_size / 1e6:.1f} MB")
     report(data, "val", packed)
     if options.test:
-        results = report(data, "test", packed)
-        rng = np.random.default_rng(0)
-        for other in ("knn", "transformer", "popularity"):
-            gap = results["trees"]["ndcg@6"] - results[other]["ndcg@6"]
-            means = gap[rng.integers(0, len(gap), (2000, len(gap)))].mean(1)
-            low, high = np.percentile(means, [2.5, 97.5])
-            print(f"trees - {other}: {gap.mean():+.3f} nDCG@6, 95% interval {low:+.3f} to {high:+.3f}")
+        compare(report(data, "test", packed))
 
 
 if __name__ == "__main__":

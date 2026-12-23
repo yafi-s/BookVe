@@ -39,7 +39,31 @@ Three models look at the shelf and each proposes 120 works. Boosted trees order 
 one work, shown as its first volume, and a series already on the shelf is out: being told about book five of a series
 you are reading is no discovery. With sequels left in, every system scores about 0.1 higher and looks better than it is.
 
-BOOKS_RESULTS
+**Result**, 4,000 readers no model had seen, six works each:
+
+| system | readers with a hit | nDCG@6 | nDCG@6, lesser-known works only | different works shown |
+|---|---|---|---|---|
+| most popular | 73.4% | 0.282 | 0.031 | 12 |
+| same topics as the shelf | 69.1% | 0.247 | 0.176 | 3,537 |
+| neighbours | 89.5% | 0.467 | 0.305 | 1,331 |
+| EASE | 91.8% | 0.457 | 0.326 | 2,176 |
+| transformer | 93.0% | 0.503 | 0.343 | 2,804 |
+| **boosted trees** | **94.3%** | **0.537** | **0.376** | 1,985 |
+| what the app shows | 93.0% | 0.472 | | 3,187 |
+
+"Lesser-known" leaves out the 300 most loved works, from the lists and the answers.
+
+**Why the app does not show the top of that table.** The score rewards a safe guess: *Harry Potter* is a hit for half of
+all readers and news to none. So two rules follow the trees, both chosen on the validation readers:
+
+- *Fame counts against a work* (`FAME`). Without it, 74% of the works shown were among the 300 best known; now about half are.
+- *Every taste on the shelf gets its share.* Books are grouped by their vectors in the transformer, and each place goes to
+  the group furthest below its share. Without this, *Dune*, *The Night Circus* and *Beloved* together led to *Harry
+  Potter*, *The Hunger Games* and *To Kill a Mockingbird*; with it, to *Ender's Game*, *The Bluest Eye* and *The Color Purple*.
+
+They cost 0.065 nDCG (95% interval 0.059 to 0.070) and 1.3 points of hit rate. In nDCG that puts the app level with plain
+neighbours (+0.005, -0.003 to +0.012), with more readers served and more than twice as many different works. Whether readers
+prefer it is a question for readers, not for this data.
 
 ## Manga, manhwa, manhua and light novels
 
@@ -55,7 +79,17 @@ MyAnimeList for *anime*, and most anime adapt a manga or novel. So:
 **The test** hides every vote of a fifth of the titles, so they are as unknown as a new manhwa, and asks for the
 titles people really recommend with them.
 
-SERIES_RESULTS
+**Result**, 320 titles, choosing among 1,603:
+
+| system | titles with a hit in six | nDCG@10 |
+|---|---|---|
+| most read | 18.8% | 0.022 |
+| synopsis alone | 48.4% | 0.106 |
+| shared genres and themes | 50.6% | 0.132 |
+| two-tower network | 67.2% | 0.232 |
+| **boosted trees** | **75.9%** | **0.288** |
+
+This set was scored twice: once before these scripts were tidied up and once after, with the same design.
 
 **What this does not show.** Only a handful of manhwa have votes, so the quality for manhwa is inferred from manga, not
 measured. Links between two manhwa are raised by 40%, by hand, because people who read them mostly want more of them.
@@ -64,7 +98,12 @@ measured. Links between two manhwa are raised by 40%, by hand, because people wh
 
 Goodreads readers also rated about a hundred manga volumes. Those who loved both sides are the bridge.
 
-BRIDGE_RESULTS
+Checked on 399 readers of both who had taught it nothing: one side of their shelf has to find the other.
+
+| direction | most read | bridge |
+|---|---|---|
+| books to series (65 rated ones) | 68.4% | **74.9%** |
+| series to books | **87.2%** | 76.9% |
 
 From manga to books, recommending the best sellers finds more: nearly everyone has read them. The bridge is kept
 because its picks have something to do with the shelf, and `TOPIC_WEIGHT` was set by hand towards that, at a cost in this score.

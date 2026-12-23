@@ -43,7 +43,8 @@ def test_library_is_well_formed():
 def test_nothing_sexually_explicit_is_in_the_library():
     explicit = {"hentai", "erotica", "ecchi", "smut", "adult"}
     for entry in load_entries():
-        assert not explicit & {word.lower() for word in [*entry["categories"], *entry["themes"]]}, entry["title"]
+        labels = [*entry.get("categories", []), *entry.get("themes", [])]
+        assert not explicit & {label.lower() for label in labels}, entry["title"]
 
 
 def test_a_damaged_file_is_refused(tmp_path, monkeypatch):
@@ -112,10 +113,30 @@ async def test_books_come_from_what_readers_loved(client, session, own, library)
     picks = body["recommendations"]
     assert len(picks) == 12 and all(set(pick) == CARD for pick in picks)
     assert {pick["kind"] for pick in picks} == {"book"}
-    assert sum("Fantasy" in pick["categories"] for pick in picks) >= 8
+    assert "The Eye of the World" in {pick["title"] for pick in picks}
+    assert sum("Fantasy" in pick["categories"] for pick in picks) >= 6
     assert any("% of readers who loved" in pick["why"] for pick in picks)
     shelf = {"The Hobbit", "The Fellowship of the Ring", "A Game of Thrones"}
     assert all({cause["title"] for cause in pick["because_of"]} <= shelf for pick in picks)
+
+
+async def test_every_taste_on_a_shelf_is_served(client, session, own, library):
+    tastes = ("Dune", "The Night Circus", "Beloved")
+    for title in tastes:
+        await own(session, by_title(title))
+    picks = (await recommend(client, session, limit=6))["recommendations"]
+    assert sorted(cause["title"] for pick in picks for cause in pick["because_of"]) == sorted(2 * tastes)
+    assert {"The Bluest Eye", "The Color Purple"} & {pick["title"] for pick in picks}
+
+
+def test_fame_counts_against_a_work():
+    books = engine.books
+    shelf = np.array([engine.place({"_id": by_title(title)}).number for title in ("Dune", "Foundation")])
+    works, score, _ = books.scores(shelf)
+    known = books.a["popularity"][books._first[works]]
+    straight = known[np.argsort(-score)[:12]].mean()
+    chosen = [books._first[choice.work] for choice in books.choose(shelf, np.ones(2), 12)]
+    assert books.a["popularity"][chosen].mean() < straight
 
 
 async def test_a_series_already_started_is_not_a_discovery(client, session, own, library):

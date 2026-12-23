@@ -33,10 +33,10 @@ export const fromCatalog = (b: CatalogBook): Book => ({
   description: b.description ?? null,
 });
 
-// These follow backend/app/recommender/ranking.py.
+// These follow backend/app/recommender: ranking.py, and learned/books.py for how alike two books must be.
 /** Finished books say the most about taste; unread ones only say what someone was curious about. */
 const WEIGHT = { Completed: 1, Reading: 0.8, 'To Read': 0.5 } as const;
-const SAME_TASTE = 20;
+const SAME_TASTE = 10;
 const TASTE_FOCUS = 0.5;
 const SPECIFIC_BONUS = 1;
 const MAX_PER_AUTHOR = 2;

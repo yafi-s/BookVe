@@ -6,6 +6,7 @@ here is quicker than handing it to a separate runtime, and there is no order to 
 
 from __future__ import annotations
 
+import math
 from typing import Mapping
 
 import numpy as np
@@ -20,7 +21,7 @@ def _norm(x: np.ndarray, weight: np.ndarray, bias: np.ndarray) -> np.ndarray:
 
 def _gelu(x: np.ndarray) -> np.ndarray:
     # erf by Abramowitz and Stegun 7.1.26 (error below 1.5e-7); numpy has none of its own.
-    z = np.abs(x) / np.sqrt(2)
+    z = np.abs(x) / math.sqrt(2)
     t = 1 / (1 + 0.3275911 * z)
     poly = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))))
     return x * 0.5 * (1 + np.sign(x) * (1 - poly * np.exp(-(z**2))))
@@ -35,7 +36,7 @@ def reader_vector(w: Mapping[str, np.ndarray], books: np.ndarray) -> np.ndarray:
         h = _norm(x, w[p + "norm1.weight"], w[p + "norm1.bias"])
         qkv = h @ w[p + "self_attn.in_proj_weight"].T + w[p + "self_attn.in_proj_bias"]
         q, k, v = (part.reshape(size, HEADS, -1).transpose(1, 0, 2) for part in np.split(qkv, 3, axis=1))
-        attention = q @ k.transpose(0, 2, 1) / np.sqrt(width / HEADS)
+        attention = q @ k.transpose(0, 2, 1) / math.sqrt(width / HEADS)
         attention = np.exp(attention - attention.max(-1, keepdims=True))
         attention /= attention.sum(-1, keepdims=True)
         mixed = (attention @ v).transpose(1, 0, 2).reshape(size, width)

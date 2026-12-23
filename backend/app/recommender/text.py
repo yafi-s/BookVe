@@ -9,6 +9,8 @@ from typing import Any, Dict, List, Tuple
 
 # Shelf labels too broad to be evidence that two books are alike.
 GENERIC = {"fiction", "nonfiction", "general", "books", "literary collections", "juvenile fiction"}
+# Whom a magazine is sold to says nothing about the story.
+GENERIC |= {"shounen", "shoujo", "seinen", "josei", "kids"}
 
 _ARTICLES = re.compile(r"^(the|a|an) ")
 _BRACKETS = re.compile(r"\s*[(\[].*?[)\]]")

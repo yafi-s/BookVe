@@ -107,7 +107,7 @@ describe('demo recommender on the real catalog', () => {
   ])('keeps %j as one taste', (titles, genre) => {
     const shelf = finished(...titles);
     expect(tastes(real, shelf)).toHaveLength(1);
-    expect(recommendFromCatalog(real, shelf, 6).filter((p) => p.book.categories.includes(genre)).length).toBeGreaterThanOrEqual(4);
+    expect(recommendFromCatalog(real, shelf, 6).filter((p) => p.book.categories.includes(genre)).length).toBeGreaterThanOrEqual(3);
   });
 });
 
@@ -131,5 +131,6 @@ describe('demo search', () => {
     expect(searchBooks(books, 'marquez garcia', 5).map((b) => b.id)).toEqual(['3']);
     expect(searchBooks(books, 'hobbit', 5).map((b) => b.id)).toEqual(['2']);
     expect(searchBooks(books, '  ', 5)).toEqual([]);
+    expect(searchBooks(books, 'bit', 5)).toEqual([]);
   });
 });

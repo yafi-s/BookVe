@@ -18,6 +18,7 @@ import numpy as np
 
 from app.recommender import lexical, ranking, service
 from app.recommender.embedder import embedder
+from app.recommender.learned.engine import engine
 from app.recommender.text import document
 from app.seed import load_catalog
 from evals import baselines
@@ -77,6 +78,14 @@ def systems(vectors: np.ndarray, position: Dict[str, int]) -> Dict[str, Callable
 
         return run
 
+    def learned(shelf: List[Book], candidates: List[Book]) -> List[Book]:
+        """The learned models, choosing among these books only instead of their 6,800 works."""
+        work = {int(engine.books.work_of[engine.place(book).number]): book for book in reversed(candidates)}
+        only = np.zeros(engine.books.works, dtype=bool)
+        only[list(work)] = True
+        numbers = np.array([engine.place(book).number for book in shelf])
+        return [work[choice.work] for choice in engine.books.choose(numbers, np.ones(len(shelf)), K, only)]
+
     return {
         "random": lambda shelf, candidates: baselines.random_order(rng, candidates),
         "popularity": lambda shelf, candidates: baselines.popularity(candidates),
@@ -87,17 +96,21 @@ def systems(vectors: np.ndarray, position: Dict[str, int]) -> Dict[str, Callable
         "local engine, one taste per shelf (before)": pipeline(split=False),
         "served: lexical engine": pipeline(semantic=False),
         "served: local engine": pipeline(),
+        LEARNED: learned,
     }
 
 
 # Column order of the per-reader scores.
 METRICS = (f"hit_rate@{K}", f"ndcg@{K}", "shelf_coverage", "genre_miscalibration", "genre_variety")
 BEFORE = "local engine, one taste per shelf (before)"
+LEARNED = "served: learned engine"
 
 
 def evaluate(split: str) -> Dict[str, Any]:
     if not embedder.load():
         raise SystemExit("model unavailable; run: python -m app.recommender.embedder")
+    if not engine.load():
+        raise SystemExit("the learned recommender is unavailable")
     fixture = json.loads(FIXTURE.read_text())
     catalog = [{**book, "_id": book["id"]} for book in load_catalog()]
     # Shuffled once, so that no ranker gains from the order of the file when scores tie.
@@ -141,14 +154,17 @@ def evaluate(split: str) -> Dict[str, Any]:
         for column, metric in enumerate(METRICS):
             low, high = np.percentile(means[:, column], [2.5, 97.5])
             table[name][metric] = {"mean": values[:, column].mean(), "ci95": [low, high]}
-    served = per_user["served: local engine"]
-    differences: Dict[str, Any] = {}
-    for other in ("popularity", "previous heuristic (v1)", BEFORE, "served: lexical engine"):
-        delta = served - per_user[other]
-        spread = np.percentile(delta[resample].mean(axis=1), [2.5, 97.5], axis=0)
-        differences[other] = {
-            metric: {"mean": delta[:, i].mean(), "ci95": list(spread[:, i])} for i, metric in enumerate(METRICS)
-        }
+
+    def change(name: str, others: List[str]) -> Dict[str, Any]:
+        differences: Dict[str, Any] = {}
+        for other in others:
+            delta = per_user[name] - per_user[other]
+            spread = np.percentile(delta[resample].mean(axis=1), [2.5, 97.5], axis=0)
+            differences[other] = {
+                metric: {"mean": delta[:, i].mean(), "ci95": list(spread[:, i])} for i, metric in enumerate(METRICS)
+            }
+        return differences
+
     return {
         "split": split,
         "users": users,
@@ -157,7 +173,12 @@ def evaluate(split: str) -> Dict[str, Any]:
         "model": embedder.version,
         "python": platform.python_version(),
         "systems": table,
-        "change_with_local_engine_over": differences,
+        "change_with_local_engine_over": change(
+            "served: local engine", ["popularity", "previous heuristic (v1)", BEFORE, "served: lexical engine"]
+        ),
+        "change_with_learned_engine_over": change(
+            LEARNED, ["popularity", "previous heuristic (v1)", "served: local engine"]
+        ),
     }
 
 
@@ -173,7 +194,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
     parser.add_argument("--json", type=Path, help="also write the full result here")
-    parser.add_argument("--check", action="store_true", help="exit 1 unless the local engine beats v1 and random")
+    parser.add_argument("--check", action="store_true", help="exit 1 unless each engine beats the one before")
     args = parser.parse_args()
     result = rounded(evaluate(args.split))
 
@@ -187,17 +208,19 @@ def main() -> None:
         ]
         cells += [f"{row['shelf_coverage']['mean']:.2f}", f"{row['genre_miscalibration']['mean']:.2f}"]
         print(f"| {name} | {' | '.join([*cells, format(row['catalogue_coverage'], '.0%')])} |")
-    print("\nChange with the served local engine, paired by reader:")
-    changes = result["change_with_local_engine_over"]
-    for name, row in changes.items():
-        for metric in METRICS[:4]:
-            low, high = row[metric]["ci95"]
-            print(f"  {metric} over {name}: {row[metric]['mean']:+.3f} ({low:+.3f} to {high:+.3f})")
+    for engine_name in ("local", "learned"):
+        print(f"\nChange with the served {engine_name} engine, paired by reader:")
+        for name, row in result[f"change_with_{engine_name}_engine_over"].items():
+            for metric in METRICS[:4]:
+                low, high = row[metric]["ci95"]
+                print(f"  {metric} over {name}: {row[metric]['mean']:+.3f} ({low:+.3f} to {high:+.3f})")
     if args.json:
         args.json.write_text(json.dumps(result, indent=1) + "\n")
     if args.check:
         served, chance = (result["systems"][n][f"ndcg@{K}"]["mean"] for n in ("served: local engine", "random"))
-        if changes["previous heuristic (v1)"][f"ndcg@{K}"]["ci95"][0] <= 0 or served < 3 * chance:
+        local, learned = result["change_with_local_engine_over"], result["change_with_learned_engine_over"]
+        better = [local["previous heuristic (v1)"], learned["popularity"], learned["served: local engine"]]
+        if any(row[f"ndcg@{K}"]["ci95"][0] <= 0 for row in better) or served < 3 * chance:
             raise SystemExit("quality check failed")
 
 

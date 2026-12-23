@@ -1,5 +1,8 @@
 # Offline recommendation quality
 
+This is the small evaluation, on the 323 starter books. It compares every engine BookVe has had on the same readers. The
+learned engine's own, larger one (10,000 books, 4,000 readers) is in [training/README.md](../training/README.md).
+
 ```
 python -m app.recommender.embedder                 # once: fetch and verify the model
 python -m evals.run                                # development split
@@ -35,6 +38,12 @@ Held-out ratings favour widely read books, whichever taste they serve, so they r
 with the more popular neighbours. Whether readers prefer the proportional list can only be settled with real users.
 The first run is kept in `results/2026-12-23_test.json`, the second in `results/2026-12-23_test_tastes.json`; the
 "before" row reproduces the first exactly.
+
+**The learned engine** was added later. None of these 1,000 readers were used to train it. It was first run on the
+development split, then once on the test split, which made that the third time the test split was looked at and the first
+for this engine. Here it may only choose among the 323 books, though it was trained to choose among 6,800 works. Its genre
+miscalibration (1.70) is worse than the local engine's (0.91): it follows readers across genres, and
+six places are few. The result is in `results/2026-12-23_test_learned.json`.
 
 **Limits**
 
