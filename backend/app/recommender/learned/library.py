@@ -10,7 +10,7 @@ from typing import Any, Dict, List, NamedTuple, Optional, Tuple
 
 from app.recommender.text import fold, work_key
 
-DATA = Path(__file__).parent / "data"
+DATA = Path(__file__).parent / "trained"
 COMICS = ("manga", "manhwa", "manhua")
 SERIES = (*COMICS, "light novel")
 

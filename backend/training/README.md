@@ -12,7 +12,7 @@ python -m training.bridge                         # books <-> series -> series.n
 python -m training.library                        # titles and checksums -> library.json.gz
 ```
 
-The results are three files in `app/recommender/learned/data`. The app runs them with numpy alone.
+The results are three files in `app/recommender/learned/trained`. The app runs them with numpy alone.
 
 ## Books
 
