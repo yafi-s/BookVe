@@ -1,0 +1,31 @@
+# docker compose up --build     then open http://localhost:3000
+# No .env needed. Variables below are read from your shell or an optional .env.
+services:
+  mongo:
+    image: mongo:7.0
+    volumes: [mongo-data:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: {context: backend, dockerfile: ../docker/backend.Dockerfile}
+    environment:
+      MONGODB_URL: mongodb://mongo:27017/bookve
+      GOOGLE_BOOKS_API_KEY: ${GOOGLE_BOOKS_API_KEY:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: {mongo: {condition: service_healthy}}
+
+  web:
+    build: {context: frontend, dockerfile: ../docker/frontend.Dockerfile}
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: {api: {condition: service_healthy}}
+
+volumes:
+  mongo-data:
