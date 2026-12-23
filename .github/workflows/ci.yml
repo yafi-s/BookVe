@@ -1,6 +1,6 @@
 name: CI
 on:
-  push: {branches: [main]}
+  push:
   pull_request:
 
 permissions: {contents: read}
@@ -35,9 +35,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json}
       - run: npm ci --no-audit --no-fund
-      - run: npm run lint --if-present
+      - run: npm run lint
       - run: npm run build
-      - run: npm test --if-present
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
 
   compose:
     runs-on: ubuntu-latest

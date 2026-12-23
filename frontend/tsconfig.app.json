@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "lib": ["ES2023", "DOM", "DOM.Iterable"], "module": "ESNext", "moduleResolution": "bundler",
+    "jsx": "react-jsx", "types": ["vite/client"], "strict": true, "noEmit": true, "skipLibCheck": true,
+    "noUnusedLocals": true, "noUnusedParameters": true, "noUncheckedIndexedAccess": true, "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true, "resolveJsonModule": true, "allowJs": false,
+    "tsBuildInfoFile": "./node_modules/.cache/app.tsbuildinfo"
+  },
+  "include": ["src/app"]
+}

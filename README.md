@@ -105,20 +105,13 @@ v1 is commit `caf3b48` with its own pinned dependencies and no key, so its times
 Reproduce from `backend/` with `python benchmarks/api_latency.py`; raw output is in `backend/benchmarks/results`.
 
 ## Frontend (React)
-- `frontend/src/App.js` defines routes for Home, Search, and Recommendations.
-- `frontend/src/services/sessionService.js` creates or reuses the session ID and injects `X-Session-ID` into Axios.
-- `frontend/src/services/apiService.js` provides request helpers to keep components focused on UI logic.
-- Components and pages are organized under `frontend/src/components` and `frontend/src/pages`.
+The shelf is the interface: each spine is as thick as the book is long and fills with colour up to the page reached. Suggestions stand next to the shelf books that caused them.
 
-## Request Flows
-- Session bootstrap
-  - App loads -> `sessionService.getOrCreateSession()` -> server returns `session_id`.
-  - Session ID is stored in `localStorage` and sent on all subsequent API calls.
-- Search to library
-  - User searches -> `/api/v1/books/search` -> results shown -> `POST /api/v1/books` adds a title.
-  - Backend writes `user_books` and caches metadata into `global_book_metadata`.
-- Recommendations
-  - User opens recommendations -> `/api/v1/recommendations` -> backend builds a profile and returns cards.
+![Shelf with suggestions](frontend/docs/shelf-light.png)
+
+React, TypeScript and Vite. `frontend/src/app/client` has one typed client interface with two implementations: the API, and a demo mode that runs with no backend from `localStorage` and an exported catalogue (`npm run dev:demo`). See [frontend/README.md](frontend/README.md).
+
+The session ID comes from `POST /session`, is kept in `localStorage`, and is sent as `X-Session-ID` on every call.
 
 ## API Surface
 - `POST /api/v1/session` Create a session ID.
@@ -156,7 +149,7 @@ The LLM adapters are tested against faked HTTP responses only, never a live prov
 bookve/
 |-- backend/   # FastAPI app, recommender, seed catalogue, tests, evals, benchmarks
 |-- docker/    # Images used by docker-compose.yml
-`-- frontend/  # React app (components, pages, services, styles)
+`-- frontend/  # React app, unit tests, end-to-end and accessibility tests
 ```
 
 ## Scope
