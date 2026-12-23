@@ -207,6 +207,8 @@ async def test_failed_lookup_is_retried_after_an_hour_not_a_week(client, upstrea
 
 
 async def test_cover_lookup_accepts_only_the_same_work(client, upstream, shelf, db):
+    # Most starter books ship with a cover; the lookup is for those without one.
+    await db.global_book_metadata.update_many({"source": "seed"}, {"$set": {"cover_image_url": None}})
     upstream.google = lambda q: [google_volume("x", "A Completely Different Book", "Nobody")]
     await recommend(client, shelf)
     assert await db.global_book_metadata.count_documents({"source": "seed", "cover_image_url": {"$ne": None}}) == 0
