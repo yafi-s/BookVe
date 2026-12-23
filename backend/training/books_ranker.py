@@ -73,9 +73,9 @@ def eight_bits(name: str, matrix: np.ndarray) -> Dict[str, np.ndarray]:
 
 
 def reader_share(data: Data, table_works: np.ndarray) -> np.ndarray:
-    """Percent of the readers who loved a book who also loved the linked work. 0 where too few to say."""
-    by_work = ((data.loved @ data.works.membership) > 0).astype(np.float32)
-    both = np.asarray((data.loved.T @ by_work).todense())
+    """Percent of the readers who loved a book who also loved the linked one: the volume that is shown, not any
+    of its series. 0 where too few to say."""
+    both = np.asarray((data.loved.T @ data.loved[:, data.works.first]).todense())
     count = np.asarray(data.loved.sum(0)).ravel()
     share = np.take_along_axis(both, table_works.astype(np.int64), 1) / np.maximum(count, 1)[:, None]
     return np.where(count[:, None] >= 50, np.round(100 * share), 0).astype(np.uint8)

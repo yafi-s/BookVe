@@ -1,6 +1,6 @@
 # BookVe
 
-BookVe is a full-stack web app for tracking what you read, books and manga alike, without an account. It learns from your shelf and suggests what to read next, always with a reason: *"48% of readers who loved Dune loved this too."*
+BookVe is a full-stack web app for tracking what you read, books and manga alike, without an account. It learns from your shelf and suggests what to read next, always with a reason: *"45% of readers who loved Dune loved this too."*
 
 **It needs no API key.** The recommender was trained on the ratings of 46,000 public Goodreads readers and runs inside the app: 9,200 books and 11,300 manga, manhwa, manhua and light novels, about 60 ms per request on a CPU, with every outside service down. Google Books and AniList add more titles to search when reachable. An LLM is optional and can only reorder the result.
 
