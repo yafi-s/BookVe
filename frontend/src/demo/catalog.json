@@ -1,0 +1,2713 @@
+{
+ "model": "placeholder",
+ "_note": "PLACEHOLDER. Hand-written tags and descriptions; neighbor scores are tag overlap, not model output. Page counts are approximate. The backend build replaces this file with real embedding neighbours.",
+ "books": [
+  {
+   "id": "fixture-dune",
+   "title": "Dune",
+   "author": "Frank Herbert",
+   "total_pages": 412,
+   "published_year": 1965,
+   "categories": [
+    "Science Fiction"
+   ],
+   "description": "A noble family takes control of the only planet that produces the spice every empire needs.",
+   "neighbors": [
+    {
+     "id": "fixture-the-silk-roads",
+     "score": 0.611,
+     "shared_themes": [
+      "politics",
+      "religion",
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-foundation",
+     "score": 0.496,
+     "shared_themes": [
+      "politics",
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-hyperion",
+     "score": 0.496,
+     "shared_themes": [
+      "religion",
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-things-fall-apart",
+     "score": 0.407,
+     "shared_themes": [
+      "religion",
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-the-poisonwood-bible",
+     "score": 0.407,
+     "shared_themes": [
+      "religion",
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-wolf-hall",
+     "score": 0.407,
+     "shared_themes": [
+      "politics",
+      "religion"
+     ]
+    },
+    {
+     "id": "fixture-guns-germs-and-steel",
+     "score": 0.407,
+     "shared_themes": [
+      "ecology",
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-the-threebody-problem",
+     "score": 0.293,
+     "shared_themes": [
+      "politics"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-foundation",
+   "title": "Foundation",
+   "author": "Isaac Asimov",
+   "total_pages": 255,
+   "published_year": 1951,
+   "categories": [
+    "Science Fiction"
+   ],
+   "description": "A mathematician predicts the fall of a galactic empire and plans to shorten the dark age after it.",
+   "neighbors": [
+    {
+     "id": "fixture-the-threebody-problem",
+     "score": 0.549,
+     "shared_themes": [
+      "politics",
+      "mathematics"
+     ]
+    },
+    {
+     "id": "fixture-dune",
+     "score": 0.496,
+     "shared_themes": [
+      "empire",
+      "politics"
+     ]
+    },
+    {
+     "id": "fixture-the-silk-roads",
+     "score": 0.451,
+     "shared_themes": [
+      "empire",
+      "politics"
+     ]
+    },
+    {
+     "id": "fixture-hyperion",
+     "score": 0.324,
+     "shared_themes": [
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-the-left-hand-of-darkness",
+     "score": 0.293,
+     "shared_themes": [
+      "politics"
+     ]
+    },
+    {
+     "id": "fixture-things-fall-apart",
+     "score": 0.225,
+     "shared_themes": [
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-the-poisonwood-bible",
+     "score": 0.225,
+     "shared_themes": [
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-wolf-hall",
+     "score": 0.225,
+     "shared_themes": [
+      "politics"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-the-left-hand-of-darkness",
+   "title": "The Left Hand of Darkness",
+   "author": "Ursula K. Le Guin",
+   "total_pages": 304,
+   "published_year": 1969,
+   "categories": [
+    "Science Fiction"
+   ],
+   "description": "An envoy tries to bring a frozen world into an interplanetary union.",
+   "neighbors": [
+    {
+     "id": "fixture-the-threebody-problem",
+     "score": 0.496,
+     "shared_themes": [
+      "politics",
+      "first contact"
+     ]
+    },
+    {
+     "id": "fixture-foundation",
+     "score": 0.293,
+     "shared_themes": [
+      "politics"
+     ]
+    },
+    {
+     "id": "fixture-never-let-me-go",
+     "score": 0.293,
+     "shared_themes": [
+      "friendship"
+     ]
+    },
+    {
+     "id": "fixture-dune",
+     "score": 0.264,
+     "shared_themes": [
+      "politics"
+     ]
+    },
+    {
+     "id": "fixture-the-hobbit",
+     "score": 0.204,
+     "shared_themes": [
+      "friendship"
+     ]
+    },
+    {
+     "id": "fixture-jonathan-strange-mr-norrell",
+     "score": 0.204,
+     "shared_themes": [
+      "friendship"
+     ]
+    },
+    {
+     "id": "fixture-the-secret-history",
+     "score": 0.204,
+     "shared_themes": [
+      "friendship"
+     ]
+    },
+    {
+     "id": "fixture-wolf-hall",
+     "score": 0.204,
+     "shared_themes": [
+      "politics"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-the-immortal-life-of-henrietta-lacks",
+   "title": "The Immortal Life of Henrietta Lacks",
+   "author": "Rebecca Skloot",
+   "total_pages": 370,
+   "published_year": 2010,
+   "categories": [
+    "Science",
+    "Biography"
+   ],
+   "description": "The woman whose cells were taken without her knowledge, and what became of them and her family.",
+   "neighbors": [
+    {
+     "id": "fixture-braiding-sweetgrass",
+     "score": 0.549,
+     "shared_themes": [
+      "biology",
+      "family"
+     ]
+    },
+    {
+     "id": "fixture-pride-and-prejudice",
+     "score": 0.451,
+     "shared_themes": [
+      "family",
+      "class"
+     ]
+    },
+    {
+     "id": "fixture-anna-karenina",
+     "score": 0.451,
+     "shared_themes": [
+      "family",
+      "class"
+     ]
+    },
+    {
+     "id": "fixture-the-omnivores-dilemma",
+     "score": 0.368,
+     "shared_themes": [
+      "biology"
+     ]
+    },
+    {
+     "id": "fixture-the-making-of-the-atomic-bomb",
+     "score": 0.324,
+     "shared_themes": [
+      "bioethics"
+     ]
+    },
+    {
+     "id": "fixture-the-selfish-gene",
+     "score": 0.324,
+     "shared_themes": [
+      "biology"
+     ]
+    },
+    {
+     "id": "fixture-never-let-me-go",
+     "score": 0.225,
+     "shared_themes": [
+      "bioethics"
+     ]
+    },
+    {
+     "id": "fixture-kindred",
+     "score": 0.225,
+     "shared_themes": [
+      "family"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-hyperion",
+   "title": "Hyperion",
+   "author": "Dan Simmons",
+   "total_pages": 482,
+   "published_year": 1989,
+   "categories": [
+    "Science Fiction"
+   ],
+   "description": "Seven pilgrims tell their stories on the way to meet a creature that may kill them.",
+   "neighbors": [
+    {
+     "id": "fixture-dune",
+     "score": 0.496,
+     "shared_themes": [
+      "religion",
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-things-fall-apart",
+     "score": 0.451,
+     "shared_themes": [
+      "religion",
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-the-poisonwood-bible",
+     "score": 0.451,
+     "shared_themes": [
+      "religion",
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-the-silk-roads",
+     "score": 0.451,
+     "shared_themes": [
+      "religion",
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-foundation",
+     "score": 0.324,
+     "shared_themes": [
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-neuromancer",
+     "score": 0.324,
+     "shared_themes": [
+      "artificial intelligence"
+     ]
+    },
+    {
+     "id": "fixture-mobydick",
+     "score": 0.225,
+     "shared_themes": [
+      "religion"
+     ]
+    },
+    {
+     "id": "fixture-wolf-hall",
+     "score": 0.225,
+     "shared_themes": [
+      "religion"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-neuromancer",
+   "title": "Neuromancer",
+   "author": "William Gibson",
+   "total_pages": 271,
+   "published_year": 1984,
+   "categories": [
+    "Science Fiction"
+   ],
+   "description": "A washed-up hacker is hired for one last job against a powerful artificial intelligence.",
+   "neighbors": [
+    {
+     "id": "fixture-hyperion",
+     "score": 0.324,
+     "shared_themes": [
+      "artificial intelligence"
+     ]
+    },
+    {
+     "id": "fixture-the-secret-history",
+     "score": 0.225,
+     "shared_themes": [
+      "crime"
+     ]
+    },
+    {
+     "id": "fixture-and-then-there-were-none",
+     "score": 0.225,
+     "shared_themes": [
+      "crime"
+     ]
+    },
+    {
+     "id": "fixture-the-big-sleep",
+     "score": 0.225,
+     "shared_themes": [
+      "crime"
+     ]
+    },
+    {
+     "id": "fixture-gone-girl",
+     "score": 0.225,
+     "shared_themes": [
+      "crime"
+     ]
+    },
+    {
+     "id": "fixture-godel-escher-bach",
+     "score": 0.225,
+     "shared_themes": [
+      "artificial intelligence"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-never-let-me-go",
+   "title": "Never Let Me Go",
+   "author": "Kazuo Ishiguro",
+   "total_pages": 288,
+   "published_year": 2005,
+   "categories": [
+    "Science Fiction",
+    "Literary Fiction"
+   ],
+   "description": "Three friends look back on a boarding school that hid what they were made for.",
+   "neighbors": [
+    {
+     "id": "fixture-station-eleven",
+     "score": 0.423,
+     "shared_themes": [
+      "memory"
+     ]
+    },
+    {
+     "id": "fixture-the-secret-history",
+     "score": 0.324,
+     "shared_themes": [
+      "friendship"
+     ]
+    },
+    {
+     "id": "fixture-beloved",
+     "score": 0.324,
+     "shared_themes": [
+      "memory"
+     ]
+    },
+    {
+     "id": "fixture-one-hundred-years-of-solitude",
+     "score": 0.324,
+     "shared_themes": [
+      "memory"
+     ]
+    },
+    {
+     "id": "fixture-the-remains-of-the-day",
+     "score": 0.324,
+     "shared_themes": [
+      "memory"
+     ]
+    },
+    {
+     "id": "fixture-the-left-hand-of-darkness",
+     "score": 0.293,
+     "shared_themes": [
+      "friendship"
+     ]
+    },
+    {
+     "id": "fixture-the-immortal-life-of-henrietta-lacks",
+     "score": 0.225,
+     "shared_themes": [
+      "bioethics"
+     ]
+    },
+    {
+     "id": "fixture-the-hobbit",
+     "score": 0.225,
+     "shared_themes": [
+      "friendship"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-station-eleven",
+   "title": "Station Eleven",
+   "author": "Emily St. John Mandel",
+   "total_pages": 333,
+   "published_year": 2014,
+   "categories": [
+    "Science Fiction",
+    "Literary Fiction"
+   ],
+   "description": "A travelling theatre company keeps performing after a flu ends most of the world.",
+   "neighbors": [
+    {
+     "id": "fixture-never-let-me-go",
+     "score": 0.423,
+     "shared_themes": [
+      "memory"
+     ]
+    },
+    {
+     "id": "fixture-kindred",
+     "score": 0.324,
+     "shared_themes": [
+      "survival"
+     ]
+    },
+    {
+     "id": "fixture-beloved",
+     "score": 0.324,
+     "shared_themes": [
+      "memory"
+     ]
+    },
+    {
+     "id": "fixture-one-hundred-years-of-solitude",
+     "score": 0.324,
+     "shared_themes": [
+      "memory"
+     ]
+    },
+    {
+     "id": "fixture-the-poisonwood-bible",
+     "score": 0.324,
+     "shared_themes": [
+      "survival"
+     ]
+    },
+    {
+     "id": "fixture-the-remains-of-the-day",
+     "score": 0.324,
+     "shared_themes": [
+      "memory"
+     ]
+    },
+    {
+     "id": "fixture-the-night-circus",
+     "score": 0.225,
+     "shared_themes": [
+      "memory"
+     ]
+    },
+    {
+     "id": "fixture-godel-escher-bach",
+     "score": 0.225,
+     "shared_themes": [
+      "art"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-the-threebody-problem",
+   "title": "The Three-Body Problem",
+   "author": "Cixin Liu",
+   "total_pages": 400,
+   "published_year": 2008,
+   "categories": [
+    "Science Fiction"
+   ],
+   "description": "A secret signal sent during the Cultural Revolution gets an answer from another star.",
+   "neighbors": [
+    {
+     "id": "fixture-foundation",
+     "score": 0.549,
+     "shared_themes": [
+      "mathematics",
+      "politics"
+     ]
+    },
+    {
+     "id": "fixture-the-left-hand-of-darkness",
+     "score": 0.496,
+     "shared_themes": [
+      "first contact",
+      "politics"
+     ]
+    },
+    {
+     "id": "fixture-the-making-of-the-atomic-bomb",
+     "score": 0.451,
+     "shared_themes": [
+      "physics",
+      "politics"
+     ]
+    },
+    {
+     "id": "fixture-dune",
+     "score": 0.293,
+     "shared_themes": [
+      "politics"
+     ]
+    },
+    {
+     "id": "fixture-wolf-hall",
+     "score": 0.225,
+     "shared_themes": [
+      "politics"
+     ]
+    },
+    {
+     "id": "fixture-the-silk-roads",
+     "score": 0.225,
+     "shared_themes": [
+      "politics"
+     ]
+    },
+    {
+     "id": "fixture-the-selfish-gene",
+     "score": 0.225,
+     "shared_themes": [
+      "mathematics"
+     ]
+    },
+    {
+     "id": "fixture-godel-escher-bach",
+     "score": 0.225,
+     "shared_themes": [
+      "mathematics"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-kindred",
+   "title": "Kindred",
+   "author": "Octavia E. Butler",
+   "total_pages": 287,
+   "published_year": 1979,
+   "categories": [
+    "Science Fiction",
+    "Historical Fiction"
+   ],
+   "description": "A writer in 1976 is pulled back to the plantation where her ancestors were enslaved.",
+   "neighbors": [
+    {
+     "id": "fixture-beloved",
+     "score": 0.549,
+     "shared_themes": [
+      "slavery",
+      "family"
+     ]
+    },
+    {
+     "id": "fixture-the-poisonwood-bible",
+     "score": 0.549,
+     "shared_themes": [
+      "family",
+      "survival"
+     ]
+    },
+    {
+     "id": "fixture-station-eleven",
+     "score": 0.324,
+     "shared_themes": [
+      "survival"
+     ]
+    },
+    {
+     "id": "fixture-things-fall-apart",
+     "score": 0.324,
+     "shared_themes": [
+      "family"
+     ]
+    },
+    {
+     "id": "fixture-the-immortal-life-of-henrietta-lacks",
+     "score": 0.225,
+     "shared_themes": [
+      "family"
+     ]
+    },
+    {
+     "id": "fixture-the-big-sleep",
+     "score": 0.225,
+     "shared_themes": [
+      "family"
+     ]
+    },
+    {
+     "id": "fixture-pride-and-prejudice",
+     "score": 0.225,
+     "shared_themes": [
+      "family"
+     ]
+    },
+    {
+     "id": "fixture-anna-karenina",
+     "score": 0.225,
+     "shared_themes": [
+      "family"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-the-hobbit",
+   "title": "The Hobbit",
+   "author": "J. R. R. Tolkien",
+   "total_pages": 310,
+   "published_year": 1937,
+   "categories": [
+    "Fantasy"
+   ],
+   "description": "A homebody is recruited by dwarves to help win back a treasure from a dragon.",
+   "neighbors": [
+    {
+     "id": "fixture-the-secret-history",
+     "score": 0.451,
+     "shared_themes": [
+      "friendship",
+      "mythology"
+     ]
+    },
+    {
+     "id": "fixture-a-wizard-of-earthsea",
+     "score": 0.324,
+     "shared_themes": [
+      "mythology"
+     ]
+    },
+    {
+     "id": "fixture-jonathan-strange-mr-norrell",
+     "score": 0.324,
+     "shared_themes": [
+      "friendship"
+     ]
+    },
+    {
+     "id": "fixture-never-let-me-go",
+     "score": 0.225,
+     "shared_themes": [
+      "friendship"
+     ]
+    },
+    {
+     "id": "fixture-one-hundred-years-of-solitude",
+     "score": 0.225,
+     "shared_themes": [
+      "mythology"
+     ]
+    },
+    {
+     "id": "fixture-the-left-hand-of-darkness",
+     "score": 0.204,
+     "shared_themes": [
+      "friendship"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-a-wizard-of-earthsea",
+   "title": "A Wizard of Earthsea",
+   "author": "Ursula K. Le Guin",
+   "total_pages": 183,
+   "published_year": 1968,
+   "categories": [
+    "Fantasy"
+   ],
+   "description": "A gifted boy lets a shadow loose and has to hunt it across the sea.",
+   "neighbors": [
+    {
+     "id": "fixture-the-hobbit",
+     "score": 0.324,
+     "shared_themes": [
+      "mythology"
+     ]
+    },
+    {
+     "id": "fixture-the-night-circus",
+     "score": 0.324,
+     "shared_themes": [
+      "magic"
+     ]
+    },
+    {
+     "id": "fixture-jonathan-strange-mr-norrell",
+     "score": 0.324,
+     "shared_themes": [
+      "magic"
+     ]
+    },
+    {
+     "id": "fixture-the-secret-history",
+     "score": 0.225,
+     "shared_themes": [
+      "mythology"
+     ]
+    },
+    {
+     "id": "fixture-and-then-there-were-none",
+     "score": 0.225,
+     "shared_themes": [
+      "islands"
+     ]
+    },
+    {
+     "id": "fixture-one-hundred-years-of-solitude",
+     "score": 0.225,
+     "shared_themes": [
+      "mythology"
+     ]
+    },
+    {
+     "id": "fixture-jane-eyre",
+     "score": 0.204,
+     "shared_themes": [
+      "coming of age"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-the-night-circus",
+   "title": "The Night Circus",
+   "author": "Erin Morgenstern",
+   "total_pages": 391,
+   "published_year": 2011,
+   "categories": [
+    "Fantasy"
+   ],
+   "description": "Two young magicians duel through the tents of a circus that opens only at night.",
+   "neighbors": [
+    {
+     "id": "fixture-the-name-of-the-rose",
+     "score": 0.407,
+     "shared_themes": [
+      "mystery",
+      "labyrinth"
+     ]
+    },
+    {
+     "id": "fixture-a-wizard-of-earthsea",
+     "score": 0.324,
+     "shared_themes": [
+      "magic"
+     ]
+    },
+    {
+     "id": "fixture-jonathan-strange-mr-norrell",
+     "score": 0.324,
+     "shared_themes": [
+      "magic"
+     ]
+    },
+    {
+     "id": "fixture-never-let-me-go",
+     "score": 0.225,
+     "shared_themes": [
+      "memory"
+     ]
+    },
+    {
+     "id": "fixture-station-eleven",
+     "score": 0.225,
+     "shared_themes": [
+      "memory"
+     ]
+    },
+    {
+     "id": "fixture-and-then-there-were-none",
+     "score": 0.225,
+     "shared_themes": [
+      "mystery"
+     ]
+    },
+    {
+     "id": "fixture-the-big-sleep",
+     "score": 0.225,
+     "shared_themes": [
+      "mystery"
+     ]
+    },
+    {
+     "id": "fixture-gone-girl",
+     "score": 0.225,
+     "shared_themes": [
+      "mystery"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-jonathan-strange-mr-norrell",
+   "title": "Jonathan Strange & Mr Norrell",
+   "author": "Susanna Clarke",
+   "total_pages": 782,
+   "published_year": 2004,
+   "categories": [
+    "Fantasy",
+    "Historical Fiction"
+   ],
+   "description": "Two rival magicians bring practical magic back to England during the Napoleonic Wars.",
+   "neighbors": [
+    {
+     "id": "fixture-the-hobbit",
+     "score": 0.324,
+     "shared_themes": [
+      "friendship"
+     ]
+    },
+    {
+     "id": "fixture-a-wizard-of-earthsea",
+     "score": 0.324,
+     "shared_themes": [
+      "magic"
+     ]
+    },
+    {
+     "id": "fixture-the-night-circus",
+     "score": 0.324,
+     "shared_themes": [
+      "magic"
+     ]
+    },
+    {
+     "id": "fixture-wolf-hall",
+     "score": 0.324,
+     "shared_themes": [
+      "England"
+     ]
+    },
+    {
+     "id": "fixture-never-let-me-go",
+     "score": 0.225,
+     "shared_themes": [
+      "friendship"
+     ]
+    },
+    {
+     "id": "fixture-the-secret-history",
+     "score": 0.225,
+     "shared_themes": [
+      "friendship"
+     ]
+    },
+    {
+     "id": "fixture-pride-and-prejudice",
+     "score": 0.225,
+     "shared_themes": [
+      "England"
+     ]
+    },
+    {
+     "id": "fixture-the-remains-of-the-day",
+     "score": 0.225,
+     "shared_themes": [
+      "England"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-the-name-of-the-rose",
+   "title": "The Name of the Rose",
+   "author": "Umberto Eco",
+   "total_pages": 536,
+   "published_year": 1980,
+   "categories": [
+    "Mystery",
+    "Historical Fiction"
+   ],
+   "description": "A friar investigates a run of deaths in a medieval abbey with a forbidden library.",
+   "neighbors": [
+    {
+     "id": "fixture-the-night-circus",
+     "score": 0.407,
+     "shared_themes": [
+      "labyrinth",
+      "mystery"
+     ]
+    },
+    {
+     "id": "fixture-and-then-there-were-none",
+     "score": 0.293,
+     "shared_themes": [
+      "mystery"
+     ]
+    },
+    {
+     "id": "fixture-the-big-sleep",
+     "score": 0.293,
+     "shared_themes": [
+      "mystery"
+     ]
+    },
+    {
+     "id": "fixture-things-fall-apart",
+     "score": 0.293,
+     "shared_themes": [
+      "religion"
+     ]
+    },
+    {
+     "id": "fixture-the-poisonwood-bible",
+     "score": 0.293,
+     "shared_themes": [
+      "religion"
+     ]
+    },
+    {
+     "id": "fixture-wolf-hall",
+     "score": 0.293,
+     "shared_themes": [
+      "religion"
+     ]
+    },
+    {
+     "id": "fixture-hyperion",
+     "score": 0.204,
+     "shared_themes": [
+      "religion"
+     ]
+    },
+    {
+     "id": "fixture-gone-girl",
+     "score": 0.204,
+     "shared_themes": [
+      "mystery"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-the-secret-history",
+   "title": "The Secret History",
+   "author": "Donna Tartt",
+   "total_pages": 559,
+   "published_year": 1992,
+   "categories": [
+    "Literary Fiction",
+    "Mystery"
+   ],
+   "description": "A group of classics students explain how they came to kill one of their own.",
+   "neighbors": [
+    {
+     "id": "fixture-the-hobbit",
+     "score": 0.451,
+     "shared_themes": [
+      "friendship",
+      "mythology"
+     ]
+    },
+    {
+     "id": "fixture-never-let-me-go",
+     "score": 0.324,
+     "shared_themes": [
+      "friendship"
+     ]
+    },
+    {
+     "id": "fixture-and-then-there-were-none",
+     "score": 0.324,
+     "shared_themes": [
+      "crime"
+     ]
+    },
+    {
+     "id": "fixture-the-big-sleep",
+     "score": 0.324,
+     "shared_themes": [
+      "crime"
+     ]
+    },
+    {
+     "id": "fixture-one-hundred-years-of-solitude",
+     "score": 0.324,
+     "shared_themes": [
+      "mythology"
+     ]
+    },
+    {
+     "id": "fixture-neuromancer",
+     "score": 0.225,
+     "shared_themes": [
+      "crime"
+     ]
+    },
+    {
+     "id": "fixture-a-wizard-of-earthsea",
+     "score": 0.225,
+     "shared_themes": [
+      "mythology"
+     ]
+    },
+    {
+     "id": "fixture-jonathan-strange-mr-norrell",
+     "score": 0.225,
+     "shared_themes": [
+      "friendship"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-and-then-there-were-none",
+   "title": "And Then There Were None",
+   "author": "Agatha Christie",
+   "total_pages": 272,
+   "published_year": 1939,
+   "categories": [
+    "Mystery"
+   ],
+   "description": "Ten strangers on an island are accused of murder and begin to die one by one.",
+   "neighbors": [
+    {
+     "id": "fixture-the-big-sleep",
+     "score": 0.549,
+     "shared_themes": [
+      "crime",
+      "mystery"
+     ]
+    },
+    {
+     "id": "fixture-gone-girl",
+     "score": 0.451,
+     "shared_themes": [
+      "crime",
+      "mystery"
+     ]
+    },
+    {
+     "id": "fixture-the-secret-history",
+     "score": 0.324,
+     "shared_themes": [
+      "crime"
+     ]
+    },
+    {
+     "id": "fixture-the-name-of-the-rose",
+     "score": 0.293,
+     "shared_themes": [
+      "mystery"
+     ]
+    },
+    {
+     "id": "fixture-neuromancer",
+     "score": 0.225,
+     "shared_themes": [
+      "crime"
+     ]
+    },
+    {
+     "id": "fixture-a-wizard-of-earthsea",
+     "score": 0.225,
+     "shared_themes": [
+      "islands"
+     ]
+    },
+    {
+     "id": "fixture-the-night-circus",
+     "score": 0.225,
+     "shared_themes": [
+      "mystery"
+     ]
+    },
+    {
+     "id": "fixture-meditations",
+     "score": 0.225,
+     "shared_themes": [
+      "justice"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-the-big-sleep",
+   "title": "The Big Sleep",
+   "author": "Raymond Chandler",
+   "total_pages": 231,
+   "published_year": 1939,
+   "categories": [
+    "Mystery"
+   ],
+   "description": "A private detective looks into a blackmail case and finds a family with more to hide.",
+   "neighbors": [
+    {
+     "id": "fixture-and-then-there-were-none",
+     "score": 0.549,
+     "shared_themes": [
+      "crime",
+      "mystery"
+     ]
+    },
+    {
+     "id": "fixture-gone-girl",
+     "score": 0.451,
+     "shared_themes": [
+      "crime",
+      "mystery"
+     ]
+    },
+    {
+     "id": "fixture-the-secret-history",
+     "score": 0.324,
+     "shared_themes": [
+      "crime"
+     ]
+    },
+    {
+     "id": "fixture-the-name-of-the-rose",
+     "score": 0.293,
+     "shared_themes": [
+      "mystery"
+     ]
+    },
+    {
+     "id": "fixture-the-immortal-life-of-henrietta-lacks",
+     "score": 0.225,
+     "shared_themes": [
+      "family"
+     ]
+    },
+    {
+     "id": "fixture-neuromancer",
+     "score": 0.225,
+     "shared_themes": [
+      "crime"
+     ]
+    },
+    {
+     "id": "fixture-kindred",
+     "score": 0.225,
+     "shared_themes": [
+      "family"
+     ]
+    },
+    {
+     "id": "fixture-the-night-circus",
+     "score": 0.225,
+     "shared_themes": [
+      "mystery"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-gone-girl",
+   "title": "Gone Girl",
+   "author": "Gillian Flynn",
+   "total_pages": 432,
+   "published_year": 2012,
+   "categories": [
+    "Thriller"
+   ],
+   "description": "A wife disappears on her anniversary and her husband becomes the suspect.",
+   "neighbors": [
+    {
+     "id": "fixture-and-then-there-were-none",
+     "score": 0.451,
+     "shared_themes": [
+      "crime",
+      "mystery"
+     ]
+    },
+    {
+     "id": "fixture-the-big-sleep",
+     "score": 0.451,
+     "shared_themes": [
+      "crime",
+      "mystery"
+     ]
+    },
+    {
+     "id": "fixture-neuromancer",
+     "score": 0.225,
+     "shared_themes": [
+      "crime"
+     ]
+    },
+    {
+     "id": "fixture-the-night-circus",
+     "score": 0.225,
+     "shared_themes": [
+      "mystery"
+     ]
+    },
+    {
+     "id": "fixture-the-secret-history",
+     "score": 0.225,
+     "shared_themes": [
+      "crime"
+     ]
+    },
+    {
+     "id": "fixture-pride-and-prejudice",
+     "score": 0.225,
+     "shared_themes": [
+      "marriage"
+     ]
+    },
+    {
+     "id": "fixture-anna-karenina",
+     "score": 0.225,
+     "shared_themes": [
+      "marriage"
+     ]
+    },
+    {
+     "id": "fixture-thinking-fast-and-slow",
+     "score": 0.225,
+     "shared_themes": [
+      "media"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-pride-and-prejudice",
+   "title": "Pride and Prejudice",
+   "author": "Jane Austen",
+   "total_pages": 432,
+   "published_year": 1813,
+   "categories": [
+    "Classics",
+    "Romance"
+   ],
+   "description": "A sharp-eyed young woman and a proud landowner revise their opinions of each other.",
+   "neighbors": [
+    {
+     "id": "fixture-jane-eyre",
+     "score": 0.789,
+     "shared_themes": [
+      "marriage",
+      "class",
+      "England"
+     ]
+    },
+    {
+     "id": "fixture-anna-karenina",
+     "score": 0.775,
+     "shared_themes": [
+      "marriage",
+      "family",
+      "class"
+     ]
+    },
+    {
+     "id": "fixture-the-immortal-life-of-henrietta-lacks",
+     "score": 0.451,
+     "shared_themes": [
+      "family",
+      "class"
+     ]
+    },
+    {
+     "id": "fixture-wolf-hall",
+     "score": 0.451,
+     "shared_themes": [
+      "class",
+      "England"
+     ]
+    },
+    {
+     "id": "fixture-the-remains-of-the-day",
+     "score": 0.451,
+     "shared_themes": [
+      "class",
+      "England"
+     ]
+    },
+    {
+     "id": "fixture-things-fall-apart",
+     "score": 0.324,
+     "shared_themes": [
+      "family"
+     ]
+    },
+    {
+     "id": "fixture-kindred",
+     "score": 0.225,
+     "shared_themes": [
+      "family"
+     ]
+    },
+    {
+     "id": "fixture-jonathan-strange-mr-norrell",
+     "score": 0.225,
+     "shared_themes": [
+      "England"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-anna-karenina",
+   "title": "Anna Karenina",
+   "author": "Leo Tolstoy",
+   "total_pages": 964,
+   "published_year": 1878,
+   "categories": [
+    "Classics"
+   ],
+   "description": "A married woman's affair costs her the place she had in Russian society.",
+   "neighbors": [
+    {
+     "id": "fixture-pride-and-prejudice",
+     "score": 0.775,
+     "shared_themes": [
+      "marriage",
+      "class",
+      "family"
+     ]
+    },
+    {
+     "id": "fixture-things-fall-apart",
+     "score": 0.549,
+     "shared_themes": [
+      "society",
+      "family"
+     ]
+    },
+    {
+     "id": "fixture-jane-eyre",
+     "score": 0.496,
+     "shared_themes": [
+      "marriage",
+      "class"
+     ]
+    },
+    {
+     "id": "fixture-the-immortal-life-of-henrietta-lacks",
+     "score": 0.451,
+     "shared_themes": [
+      "class",
+      "family"
+     ]
+    },
+    {
+     "id": "fixture-braiding-sweetgrass",
+     "score": 0.451,
+     "shared_themes": [
+      "society",
+      "family"
+     ]
+    },
+    {
+     "id": "fixture-the-omnivores-dilemma",
+     "score": 0.256,
+     "shared_themes": [
+      "society"
+     ]
+    },
+    {
+     "id": "fixture-kindred",
+     "score": 0.225,
+     "shared_themes": [
+      "family"
+     ]
+    },
+    {
+     "id": "fixture-the-big-sleep",
+     "score": 0.225,
+     "shared_themes": [
+      "family"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-jane-eyre",
+   "title": "Jane Eyre",
+   "author": "Charlotte Brontë",
+   "total_pages": 532,
+   "published_year": 1847,
+   "categories": [
+    "Classics",
+    "Romance"
+   ],
+   "description": "An orphaned governess falls for her employer and learns what his house is hiding.",
+   "neighbors": [
+    {
+     "id": "fixture-pride-and-prejudice",
+     "score": 0.789,
+     "shared_themes": [
+      "class",
+      "marriage",
+      "England"
+     ]
+    },
+    {
+     "id": "fixture-the-remains-of-the-day",
+     "score": 0.611,
+     "shared_themes": [
+      "solitude",
+      "class",
+      "England"
+     ]
+    },
+    {
+     "id": "fixture-anna-karenina",
+     "score": 0.496,
+     "shared_themes": [
+      "class",
+      "marriage"
+     ]
+    },
+    {
+     "id": "fixture-wolf-hall",
+     "score": 0.407,
+     "shared_themes": [
+      "class",
+      "England"
+     ]
+    },
+    {
+     "id": "fixture-the-immortal-life-of-henrietta-lacks",
+     "score": 0.204,
+     "shared_themes": [
+      "class"
+     ]
+    },
+    {
+     "id": "fixture-a-wizard-of-earthsea",
+     "score": 0.204,
+     "shared_themes": [
+      "coming of age"
+     ]
+    },
+    {
+     "id": "fixture-jonathan-strange-mr-norrell",
+     "score": 0.204,
+     "shared_themes": [
+      "England"
+     ]
+    },
+    {
+     "id": "fixture-gone-girl",
+     "score": 0.204,
+     "shared_themes": [
+      "marriage"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-mobydick",
+   "title": "Moby-Dick",
+   "author": "Herman Melville",
+   "total_pages": 635,
+   "published_year": 1851,
+   "categories": [
+    "Classics"
+   ],
+   "description": "A captain takes his crew across the world to kill the whale that maimed him.",
+   "neighbors": [
+    {
+     "id": "fixture-things-fall-apart",
+     "score": 0.324,
+     "shared_themes": [
+      "religion"
+     ]
+    },
+    {
+     "id": "fixture-hyperion",
+     "score": 0.225,
+     "shared_themes": [
+      "religion"
+     ]
+    },
+    {
+     "id": "fixture-the-poisonwood-bible",
+     "score": 0.225,
+     "shared_themes": [
+      "religion"
+     ]
+    },
+    {
+     "id": "fixture-wolf-hall",
+     "score": 0.225,
+     "shared_themes": [
+      "religion"
+     ]
+    },
+    {
+     "id": "fixture-the-silk-roads",
+     "score": 0.225,
+     "shared_themes": [
+      "religion"
+     ]
+    },
+    {
+     "id": "fixture-dune",
+     "score": 0.204,
+     "shared_themes": [
+      "religion"
+     ]
+    },
+    {
+     "id": "fixture-the-name-of-the-rose",
+     "score": 0.204,
+     "shared_themes": [
+      "religion"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-beloved",
+   "title": "Beloved",
+   "author": "Toni Morrison",
+   "total_pages": 324,
+   "published_year": 1987,
+   "categories": [
+    "Literary Fiction",
+    "Historical Fiction"
+   ],
+   "description": "A woman who escaped slavery is visited by the daughter she lost.",
+   "neighbors": [
+    {
+     "id": "fixture-kindred",
+     "score": 0.549,
+     "shared_themes": [
+      "slavery",
+      "family"
+     ]
+    },
+    {
+     "id": "fixture-one-hundred-years-of-solitude",
+     "score": 0.549,
+     "shared_themes": [
+      "memory",
+      "family"
+     ]
+    },
+    {
+     "id": "fixture-the-poisonwood-bible",
+     "score": 0.423,
+     "shared_themes": [
+      "family"
+     ]
+    },
+    {
+     "id": "fixture-never-let-me-go",
+     "score": 0.324,
+     "shared_themes": [
+      "memory"
+     ]
+    },
+    {
+     "id": "fixture-station-eleven",
+     "score": 0.324,
+     "shared_themes": [
+      "memory"
+     ]
+    },
+    {
+     "id": "fixture-things-fall-apart",
+     "score": 0.324,
+     "shared_themes": [
+      "family"
+     ]
+    },
+    {
+     "id": "fixture-the-remains-of-the-day",
+     "score": 0.324,
+     "shared_themes": [
+      "memory"
+     ]
+    },
+    {
+     "id": "fixture-the-immortal-life-of-henrietta-lacks",
+     "score": 0.225,
+     "shared_themes": [
+      "family"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-one-hundred-years-of-solitude",
+   "title": "One Hundred Years of Solitude",
+   "author": "Gabriel García Márquez",
+   "total_pages": 417,
+   "published_year": 1967,
+   "categories": [
+    "Literary Fiction"
+   ],
+   "description": "Seven generations of one family rise and fall with the town they founded.",
+   "neighbors": [
+    {
+     "id": "fixture-beloved",
+     "score": 0.549,
+     "shared_themes": [
+      "family",
+      "memory"
+     ]
+    },
+    {
+     "id": "fixture-the-remains-of-the-day",
+     "score": 0.549,
+     "shared_themes": [
+      "memory",
+      "solitude"
+     ]
+    },
+    {
+     "id": "fixture-never-let-me-go",
+     "score": 0.324,
+     "shared_themes": [
+      "memory"
+     ]
+    },
+    {
+     "id": "fixture-station-eleven",
+     "score": 0.324,
+     "shared_themes": [
+      "memory"
+     ]
+    },
+    {
+     "id": "fixture-the-secret-history",
+     "score": 0.324,
+     "shared_themes": [
+      "mythology"
+     ]
+    },
+    {
+     "id": "fixture-the-poisonwood-bible",
+     "score": 0.324,
+     "shared_themes": [
+      "family"
+     ]
+    },
+    {
+     "id": "fixture-the-immortal-life-of-henrietta-lacks",
+     "score": 0.225,
+     "shared_themes": [
+      "family"
+     ]
+    },
+    {
+     "id": "fixture-kindred",
+     "score": 0.225,
+     "shared_themes": [
+      "family"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-things-fall-apart",
+   "title": "Things Fall Apart",
+   "author": "Chinua Achebe",
+   "total_pages": 209,
+   "published_year": 1958,
+   "categories": [
+    "Classics",
+    "Historical Fiction"
+   ],
+   "description": "A respected Igbo wrestler watches missionaries and colonial rule remake his village.",
+   "neighbors": [
+    {
+     "id": "fixture-the-poisonwood-bible",
+     "score": 0.775,
+     "shared_themes": [
+      "empire",
+      "family",
+      "religion"
+     ]
+    },
+    {
+     "id": "fixture-anna-karenina",
+     "score": 0.549,
+     "shared_themes": [
+      "family",
+      "society"
+     ]
+    },
+    {
+     "id": "fixture-hyperion",
+     "score": 0.451,
+     "shared_themes": [
+      "empire",
+      "religion"
+     ]
+    },
+    {
+     "id": "fixture-guns-germs-and-steel",
+     "score": 0.451,
+     "shared_themes": [
+      "empire",
+      "society"
+     ]
+    },
+    {
+     "id": "fixture-the-silk-roads",
+     "score": 0.451,
+     "shared_themes": [
+      "empire",
+      "religion"
+     ]
+    },
+    {
+     "id": "fixture-braiding-sweetgrass",
+     "score": 0.451,
+     "shared_themes": [
+      "family",
+      "society"
+     ]
+    },
+    {
+     "id": "fixture-dune",
+     "score": 0.407,
+     "shared_themes": [
+      "empire",
+      "religion"
+     ]
+    },
+    {
+     "id": "fixture-kindred",
+     "score": 0.324,
+     "shared_themes": [
+      "family"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-the-poisonwood-bible",
+   "title": "The Poisonwood Bible",
+   "author": "Barbara Kingsolver",
+   "total_pages": 546,
+   "published_year": 1998,
+   "categories": [
+    "Literary Fiction",
+    "Historical Fiction"
+   ],
+   "description": "A missionary takes his wife and four daughters to the Congo in 1959.",
+   "neighbors": [
+    {
+     "id": "fixture-things-fall-apart",
+     "score": 0.775,
+     "shared_themes": [
+      "family",
+      "religion",
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-kindred",
+     "score": 0.549,
+     "shared_themes": [
+      "family",
+      "survival"
+     ]
+    },
+    {
+     "id": "fixture-hyperion",
+     "score": 0.451,
+     "shared_themes": [
+      "religion",
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-the-silk-roads",
+     "score": 0.451,
+     "shared_themes": [
+      "religion",
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-beloved",
+     "score": 0.423,
+     "shared_themes": [
+      "family"
+     ]
+    },
+    {
+     "id": "fixture-dune",
+     "score": 0.407,
+     "shared_themes": [
+      "religion",
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-station-eleven",
+     "score": 0.324,
+     "shared_themes": [
+      "survival"
+     ]
+    },
+    {
+     "id": "fixture-one-hundred-years-of-solitude",
+     "score": 0.324,
+     "shared_themes": [
+      "family"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-wolf-hall",
+   "title": "Wolf Hall",
+   "author": "Hilary Mantel",
+   "total_pages": 653,
+   "published_year": 2009,
+   "categories": [
+    "Historical Fiction"
+   ],
+   "description": "Thomas Cromwell works his way from a blacksmith's yard to the side of Henry VIII.",
+   "neighbors": [
+    {
+     "id": "fixture-pride-and-prejudice",
+     "score": 0.451,
+     "shared_themes": [
+      "England",
+      "class"
+     ]
+    },
+    {
+     "id": "fixture-the-remains-of-the-day",
+     "score": 0.451,
+     "shared_themes": [
+      "England",
+      "class"
+     ]
+    },
+    {
+     "id": "fixture-the-silk-roads",
+     "score": 0.451,
+     "shared_themes": [
+      "politics",
+      "religion"
+     ]
+    },
+    {
+     "id": "fixture-dune",
+     "score": 0.407,
+     "shared_themes": [
+      "politics",
+      "religion"
+     ]
+    },
+    {
+     "id": "fixture-jane-eyre",
+     "score": 0.407,
+     "shared_themes": [
+      "England",
+      "class"
+     ]
+    },
+    {
+     "id": "fixture-jonathan-strange-mr-norrell",
+     "score": 0.324,
+     "shared_themes": [
+      "England"
+     ]
+    },
+    {
+     "id": "fixture-things-fall-apart",
+     "score": 0.324,
+     "shared_themes": [
+      "religion"
+     ]
+    },
+    {
+     "id": "fixture-the-poisonwood-bible",
+     "score": 0.324,
+     "shared_themes": [
+      "religion"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-the-remains-of-the-day",
+   "title": "The Remains of the Day",
+   "author": "Kazuo Ishiguro",
+   "total_pages": 258,
+   "published_year": 1989,
+   "categories": [
+    "Literary Fiction"
+   ],
+   "description": "A butler on a motoring holiday goes back over a life spent in service.",
+   "neighbors": [
+    {
+     "id": "fixture-jane-eyre",
+     "score": 0.611,
+     "shared_themes": [
+      "class",
+      "England",
+      "solitude"
+     ]
+    },
+    {
+     "id": "fixture-one-hundred-years-of-solitude",
+     "score": 0.549,
+     "shared_themes": [
+      "memory",
+      "solitude"
+     ]
+    },
+    {
+     "id": "fixture-pride-and-prejudice",
+     "score": 0.451,
+     "shared_themes": [
+      "class",
+      "England"
+     ]
+    },
+    {
+     "id": "fixture-wolf-hall",
+     "score": 0.451,
+     "shared_themes": [
+      "class",
+      "England"
+     ]
+    },
+    {
+     "id": "fixture-never-let-me-go",
+     "score": 0.324,
+     "shared_themes": [
+      "memory"
+     ]
+    },
+    {
+     "id": "fixture-station-eleven",
+     "score": 0.324,
+     "shared_themes": [
+      "memory"
+     ]
+    },
+    {
+     "id": "fixture-beloved",
+     "score": 0.324,
+     "shared_themes": [
+      "memory"
+     ]
+    },
+    {
+     "id": "fixture-the-immortal-life-of-henrietta-lacks",
+     "score": 0.225,
+     "shared_themes": [
+      "class"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-guns-germs-and-steel",
+   "title": "Guns, Germs, and Steel",
+   "author": "Jared Diamond",
+   "total_pages": 425,
+   "published_year": 1997,
+   "categories": [
+    "History",
+    "Nonfiction"
+   ],
+   "description": "Why some societies conquered others, traced back to crops, animals and germs.",
+   "neighbors": [
+    {
+     "id": "fixture-the-omnivores-dilemma",
+     "score": 0.625,
+     "shared_themes": [
+      "society",
+      "ecology"
+     ]
+    },
+    {
+     "id": "fixture-things-fall-apart",
+     "score": 0.451,
+     "shared_themes": [
+      "society",
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-the-selfish-gene",
+     "score": 0.451,
+     "shared_themes": [
+      "society",
+      "evolution"
+     ]
+    },
+    {
+     "id": "fixture-braiding-sweetgrass",
+     "score": 0.451,
+     "shared_themes": [
+      "society",
+      "ecology"
+     ]
+    },
+    {
+     "id": "fixture-dune",
+     "score": 0.407,
+     "shared_themes": [
+      "ecology",
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-the-silk-roads",
+     "score": 0.324,
+     "shared_themes": [
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-foundation",
+     "score": 0.225,
+     "shared_themes": [
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-hyperion",
+     "score": 0.225,
+     "shared_themes": [
+      "empire"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-the-silk-roads",
+   "title": "The Silk Roads",
+   "author": "Peter Frankopan",
+   "total_pages": 636,
+   "published_year": 2015,
+   "categories": [
+    "History"
+   ],
+   "description": "World history told from the routes that joined East and West.",
+   "neighbors": [
+    {
+     "id": "fixture-dune",
+     "score": 0.611,
+     "shared_themes": [
+      "empire",
+      "religion",
+      "politics"
+     ]
+    },
+    {
+     "id": "fixture-foundation",
+     "score": 0.451,
+     "shared_themes": [
+      "empire",
+      "politics"
+     ]
+    },
+    {
+     "id": "fixture-hyperion",
+     "score": 0.451,
+     "shared_themes": [
+      "empire",
+      "religion"
+     ]
+    },
+    {
+     "id": "fixture-things-fall-apart",
+     "score": 0.451,
+     "shared_themes": [
+      "empire",
+      "religion"
+     ]
+    },
+    {
+     "id": "fixture-the-poisonwood-bible",
+     "score": 0.451,
+     "shared_themes": [
+      "empire",
+      "religion"
+     ]
+    },
+    {
+     "id": "fixture-wolf-hall",
+     "score": 0.451,
+     "shared_themes": [
+      "religion",
+      "politics"
+     ]
+    },
+    {
+     "id": "fixture-guns-germs-and-steel",
+     "score": 0.324,
+     "shared_themes": [
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-the-making-of-the-atomic-bomb",
+     "score": 0.324,
+     "shared_themes": [
+      "politics"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-the-making-of-the-atomic-bomb",
+   "title": "The Making of the Atomic Bomb",
+   "author": "Richard Rhodes",
+   "total_pages": 886,
+   "published_year": 1986,
+   "categories": [
+    "History",
+    "Science"
+   ],
+   "description": "How physicists found fission and built the first nuclear weapons.",
+   "neighbors": [
+    {
+     "id": "fixture-the-threebody-problem",
+     "score": 0.451,
+     "shared_themes": [
+      "physics",
+      "politics"
+     ]
+    },
+    {
+     "id": "fixture-the-immortal-life-of-henrietta-lacks",
+     "score": 0.324,
+     "shared_themes": [
+      "bioethics"
+     ]
+    },
+    {
+     "id": "fixture-the-silk-roads",
+     "score": 0.324,
+     "shared_themes": [
+      "politics"
+     ]
+    },
+    {
+     "id": "fixture-foundation",
+     "score": 0.225,
+     "shared_themes": [
+      "politics"
+     ]
+    },
+    {
+     "id": "fixture-never-let-me-go",
+     "score": 0.225,
+     "shared_themes": [
+      "bioethics"
+     ]
+    },
+    {
+     "id": "fixture-jonathan-strange-mr-norrell",
+     "score": 0.225,
+     "shared_themes": [
+      "war"
+     ]
+    },
+    {
+     "id": "fixture-wolf-hall",
+     "score": 0.225,
+     "shared_themes": [
+      "politics"
+     ]
+    },
+    {
+     "id": "fixture-dune",
+     "score": 0.204,
+     "shared_themes": [
+      "politics"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-the-selfish-gene",
+   "title": "The Selfish Gene",
+   "author": "Richard Dawkins",
+   "total_pages": 360,
+   "published_year": 1976,
+   "categories": [
+    "Science"
+   ],
+   "description": "Evolution explained from the point of view of the gene.",
+   "neighbors": [
+    {
+     "id": "fixture-the-omnivores-dilemma",
+     "score": 0.625,
+     "shared_themes": [
+      "biology",
+      "society"
+     ]
+    },
+    {
+     "id": "fixture-braiding-sweetgrass",
+     "score": 0.549,
+     "shared_themes": [
+      "biology",
+      "society"
+     ]
+    },
+    {
+     "id": "fixture-guns-germs-and-steel",
+     "score": 0.451,
+     "shared_themes": [
+      "evolution",
+      "society"
+     ]
+    },
+    {
+     "id": "fixture-thinking-fast-and-slow",
+     "score": 0.451,
+     "shared_themes": [
+      "mathematics",
+      "society"
+     ]
+    },
+    {
+     "id": "fixture-the-immortal-life-of-henrietta-lacks",
+     "score": 0.324,
+     "shared_themes": [
+      "biology"
+     ]
+    },
+    {
+     "id": "fixture-godel-escher-bach",
+     "score": 0.324,
+     "shared_themes": [
+      "mathematics"
+     ]
+    },
+    {
+     "id": "fixture-foundation",
+     "score": 0.225,
+     "shared_themes": [
+      "mathematics"
+     ]
+    },
+    {
+     "id": "fixture-the-threebody-problem",
+     "score": 0.225,
+     "shared_themes": [
+      "mathematics"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-braiding-sweetgrass",
+   "title": "Braiding Sweetgrass",
+   "author": "Robin Wall Kimmerer",
+   "total_pages": 390,
+   "published_year": 2013,
+   "categories": [
+    "Nature",
+    "Science"
+   ],
+   "description": "A botanist reads plants through both science and Potawatomi teaching.",
+   "neighbors": [
+    {
+     "id": "fixture-the-omnivores-dilemma",
+     "score": 0.881,
+     "shared_themes": [
+      "ecology",
+      "biology",
+      "society"
+     ]
+    },
+    {
+     "id": "fixture-the-immortal-life-of-henrietta-lacks",
+     "score": 0.549,
+     "shared_themes": [
+      "biology",
+      "family"
+     ]
+    },
+    {
+     "id": "fixture-the-selfish-gene",
+     "score": 0.549,
+     "shared_themes": [
+      "biology",
+      "society"
+     ]
+    },
+    {
+     "id": "fixture-anna-karenina",
+     "score": 0.451,
+     "shared_themes": [
+      "family",
+      "society"
+     ]
+    },
+    {
+     "id": "fixture-things-fall-apart",
+     "score": 0.451,
+     "shared_themes": [
+      "family",
+      "society"
+     ]
+    },
+    {
+     "id": "fixture-guns-germs-and-steel",
+     "score": 0.451,
+     "shared_themes": [
+      "ecology",
+      "society"
+     ]
+    },
+    {
+     "id": "fixture-kindred",
+     "score": 0.225,
+     "shared_themes": [
+      "family"
+     ]
+    },
+    {
+     "id": "fixture-the-big-sleep",
+     "score": 0.225,
+     "shared_themes": [
+      "family"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-the-omnivores-dilemma",
+   "title": "The Omnivore's Dilemma",
+   "author": "Michael Pollan",
+   "total_pages": 450,
+   "published_year": 2006,
+   "categories": [
+    "Nonfiction",
+    "Science"
+   ],
+   "description": "Four meals traced back to the soil, factory or forest they came from.",
+   "neighbors": [
+    {
+     "id": "fixture-braiding-sweetgrass",
+     "score": 0.881,
+     "shared_themes": [
+      "ecology",
+      "biology",
+      "society"
+     ]
+    },
+    {
+     "id": "fixture-guns-germs-and-steel",
+     "score": 0.625,
+     "shared_themes": [
+      "ecology",
+      "society"
+     ]
+    },
+    {
+     "id": "fixture-the-selfish-gene",
+     "score": 0.625,
+     "shared_themes": [
+      "biology",
+      "society"
+     ]
+    },
+    {
+     "id": "fixture-the-immortal-life-of-henrietta-lacks",
+     "score": 0.368,
+     "shared_themes": [
+      "biology"
+     ]
+    },
+    {
+     "id": "fixture-anna-karenina",
+     "score": 0.256,
+     "shared_themes": [
+      "society"
+     ]
+    },
+    {
+     "id": "fixture-things-fall-apart",
+     "score": 0.256,
+     "shared_themes": [
+      "society"
+     ]
+    },
+    {
+     "id": "fixture-thinking-fast-and-slow",
+     "score": 0.256,
+     "shared_themes": [
+      "society"
+     ]
+    },
+    {
+     "id": "fixture-dune",
+     "score": 0.232,
+     "shared_themes": [
+      "ecology"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-godel-escher-bach",
+   "title": "Gödel, Escher, Bach",
+   "author": "Douglas R. Hofstadter",
+   "total_pages": 777,
+   "published_year": 1979,
+   "categories": [
+    "Science",
+    "Philosophy"
+   ],
+   "description": "Loops in logic, drawing and music, and what they say about minds.",
+   "neighbors": [
+    {
+     "id": "fixture-the-selfish-gene",
+     "score": 0.324,
+     "shared_themes": [
+      "mathematics"
+     ]
+    },
+    {
+     "id": "fixture-foundation",
+     "score": 0.225,
+     "shared_themes": [
+      "mathematics"
+     ]
+    },
+    {
+     "id": "fixture-hyperion",
+     "score": 0.225,
+     "shared_themes": [
+      "artificial intelligence"
+     ]
+    },
+    {
+     "id": "fixture-neuromancer",
+     "score": 0.225,
+     "shared_themes": [
+      "artificial intelligence"
+     ]
+    },
+    {
+     "id": "fixture-station-eleven",
+     "score": 0.225,
+     "shared_themes": [
+      "art"
+     ]
+    },
+    {
+     "id": "fixture-the-threebody-problem",
+     "score": 0.225,
+     "shared_themes": [
+      "mathematics"
+     ]
+    },
+    {
+     "id": "fixture-the-night-circus",
+     "score": 0.225,
+     "shared_themes": [
+      "labyrinth"
+     ]
+    },
+    {
+     "id": "fixture-thinking-fast-and-slow",
+     "score": 0.225,
+     "shared_themes": [
+      "mathematics"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-meditations",
+   "title": "Meditations",
+   "author": "Marcus Aurelius",
+   "total_pages": 254,
+   "published_year": 180,
+   "categories": [
+    "Philosophy"
+   ],
+   "description": "A Roman emperor's private notes on how to behave.",
+   "neighbors": [
+    {
+     "id": "fixture-foundation",
+     "score": 0.225,
+     "shared_themes": [
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-hyperion",
+     "score": 0.225,
+     "shared_themes": [
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-never-let-me-go",
+     "score": 0.225,
+     "shared_themes": [
+      "mortality"
+     ]
+    },
+    {
+     "id": "fixture-and-then-there-were-none",
+     "score": 0.225,
+     "shared_themes": [
+      "justice"
+     ]
+    },
+    {
+     "id": "fixture-one-hundred-years-of-solitude",
+     "score": 0.225,
+     "shared_themes": [
+      "solitude"
+     ]
+    },
+    {
+     "id": "fixture-things-fall-apart",
+     "score": 0.225,
+     "shared_themes": [
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-the-poisonwood-bible",
+     "score": 0.225,
+     "shared_themes": [
+      "empire"
+     ]
+    },
+    {
+     "id": "fixture-the-remains-of-the-day",
+     "score": 0.225,
+     "shared_themes": [
+      "solitude"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fixture-thinking-fast-and-slow",
+   "title": "Thinking, Fast and Slow",
+   "author": "Daniel Kahneman",
+   "total_pages": 499,
+   "published_year": 2011,
+   "categories": [
+    "Psychology"
+   ],
+   "description": "Two systems of thought and the mistakes each of them makes.",
+   "neighbors": [
+    {
+     "id": "fixture-the-selfish-gene",
+     "score": 0.451,
+     "shared_themes": [
+      "mathematics",
+      "society"
+     ]
+    },
+    {
+     "id": "fixture-the-omnivores-dilemma",
+     "score": 0.256,
+     "shared_themes": [
+      "society"
+     ]
+    },
+    {
+     "id": "fixture-foundation",
+     "score": 0.225,
+     "shared_themes": [
+      "mathematics"
+     ]
+    },
+    {
+     "id": "fixture-never-let-me-go",
+     "score": 0.225,
+     "shared_themes": [
+      "memory"
+     ]
+    },
+    {
+     "id": "fixture-station-eleven",
+     "score": 0.225,
+     "shared_themes": [
+      "memory"
+     ]
+    },
+    {
+     "id": "fixture-the-threebody-problem",
+     "score": 0.225,
+     "shared_themes": [
+      "mathematics"
+     ]
+    },
+    {
+     "id": "fixture-the-night-circus",
+     "score": 0.225,
+     "shared_themes": [
+      "memory"
+     ]
+    },
+    {
+     "id": "fixture-gone-girl",
+     "score": 0.225,
+     "shared_themes": [
+      "media"
+     ]
+    }
+   ]
+  }
+ ]
+}
