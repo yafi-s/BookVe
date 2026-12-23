@@ -12,3 +12,6 @@ python benchmarks/api_latency.py --requests 50
 
 "Mongo reads" counts `find`, `aggregate` and `getMore` commands seen by the driver. A shelf of 200 needs a couple of
 extra `getMore` batches.
+
+The `v2_tastes` files are the current ranker, which splits a shelf into tastes, and are the ones the main README quotes. The
+`v2` files were measured before that change.

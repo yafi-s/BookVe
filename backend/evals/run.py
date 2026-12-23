@@ -40,14 +40,33 @@ def genre_variety(books: List[Book]) -> float:
     return 1 - float(np.mean([len(a & b) / len(a | b) for a, b in itertools.combinations(genres, 2)]))
 
 
+def miscalibration(shelf: List[Book], shown: List[Book]) -> float:
+    """KL divergence in bits from the shelf's genre mix to the shown one (Steck 2018, alpha 0.01). 0 is a match.
+
+    Uses only catalogue genres, so it does not depend on how the ranker groups tastes.
+    """
+
+    def mix(books: List[Book]) -> Dict[str, float]:
+        share: Dict[str, float] = {}
+        for book in books:
+            for genre in book["categories"]:
+                share[genre] = share.get(genre, 0.0) + 1 / len(book["categories"]) / len(books)
+        return share
+
+    wanted, got = mix(shelf), mix(shown)
+    return float(sum(p * np.log2(p / (0.99 * got.get(genre, 0.0) + 0.01 * p)) for genre, p in wanted.items()))
+
+
 def systems(vectors: np.ndarray, position: Dict[str, int]) -> Dict[str, Callable[[List[Book], List[Book]], List[Book]]]:
     rng = np.random.default_rng(SEED)
 
-    def pipeline(semantic: bool = True, words: bool = True, prior: bool = True, diverse: bool = True):
+    def pipeline(
+        semantic: bool = True, words: bool = True, prior: bool = True, diverse: bool = True, split: bool = True
+    ):
         def run(shelf: List[Book], candidates: List[Book]) -> List[Book]:
             rows = vectors[[position[b["_id"]] for b in [*shelf, *candidates]]] if semantic else None
             if words and prior and diverse:
-                return [pick.book for pick in service.rank(shelf, candidates, rows, K)]  # exactly what is served
+                return [pick.book for pick in service.rank(shelf, candidates, rows, K, split)]  # exactly what is served
             similarity = rows[: len(shelf)] @ rows[len(shelf) :].T if semantic else None
             if words:
                 evidence = ranking.blend(lexical.similarity(shelf, candidates), similarity)
@@ -65,9 +84,15 @@ def systems(vectors: np.ndarray, position: Dict[str, int]) -> Dict[str, Callable
         "embeddings only": pipeline(words=False, prior=False, diverse=False),
         "lexical only": pipeline(semantic=False, prior=False, diverse=False),
         "embeddings + lexical": pipeline(prior=False, diverse=False),
+        "local engine, one taste per shelf (before)": pipeline(split=False),
         "served: lexical engine": pipeline(semantic=False),
         "served: local engine": pipeline(),
     }
+
+
+# Column order of the per-reader scores.
+METRICS = (f"hit_rate@{K}", f"ndcg@{K}", "shelf_coverage", "genre_miscalibration", "genre_variety")
+BEFORE = "local engine, one taste per shelf (before)"
 
 
 def evaluate(split: str) -> Dict[str, Any]:
@@ -80,6 +105,7 @@ def evaluate(split: str) -> Dict[str, Any]:
     position = {book["_id"]: i for i, book in enumerate(catalog)}
     vectors = embedder.embed([document(book) for book in catalog])
 
+    evidence: Dict[tuple, np.ndarray] = {}
     per_user: Dict[str, np.ndarray] = {}
     table: Dict[str, Any] = {}
     for name, system in systems(vectors, position).items():
@@ -87,10 +113,24 @@ def evaluate(split: str) -> Dict[str, Any]:
         for user in fixture[split]:
             shelf = [{**catalog[position[i]], "status": "Completed"} for i in user["shelf"]]
             candidates = ranking.eligible(shelf, catalog)
+            column = {b["_id"]: i for i, b in enumerate(candidates)}
+            if (key := tuple(user["shelf"])) not in evidence:
+                rows_of = [vectors[[position[b["_id"]] for b in books]] for books in (shelf, candidates)]
+                evidence[key] = ranking.blend(lexical.similarity(shelf, candidates), rows_of[0] @ rows_of[1].T)
             ranked = system(shelf, candidates)[:K]
             ids, relevant = [b["_id"] for b in ranked], set(user["held_out"])
             shown.update(ids)
-            rows.append((any(i in relevant for i in ids), ndcg(ids, relevant, K), genre_variety(ranked)))
+            # Which shelf book each shown one is closest to, by the same yardstick for every ranker.
+            represented = {int(np.argmax(evidence[key][:, column[i]])) for i in ids}
+            rows.append(
+                (
+                    any(i in relevant for i in ids),
+                    ndcg(ids, relevant, K),
+                    len(represented) / min(K, len(shelf)),
+                    miscalibration(shelf, ranked),
+                    genre_variety(ranked),
+                )
+            )
         per_user[name] = np.array(rows, dtype=float)
         table[name] = {"catalogue_coverage": len(shown) / len(catalog)}
 
@@ -98,15 +138,17 @@ def evaluate(split: str) -> Dict[str, Any]:
     resample = np.random.default_rng(SEED).integers(0, users, size=(2000, users))
     for name, values in per_user.items():
         means = values[resample].mean(axis=1)
-        for column, metric in enumerate((f"hit_rate@{K}", f"ndcg@{K}", "genre_variety")):
+        for column, metric in enumerate(METRICS):
             low, high = np.percentile(means[:, column], [2.5, 97.5])
             table[name][metric] = {"mean": values[:, column].mean(), "ci95": [low, high]}
     served = per_user["served: local engine"]
-    differences = {}
-    for other in ("popularity", "previous heuristic (v1)", "served: lexical engine"):
-        delta = (served - per_user[other])[resample].mean(axis=1)[:, 1]
-        low, high = np.percentile(delta, [2.5, 97.5])
-        differences[other] = {"mean": (served - per_user[other])[:, 1].mean(), "ci95": [low, high]}
+    differences: Dict[str, Any] = {}
+    for other in ("popularity", "previous heuristic (v1)", BEFORE, "served: lexical engine"):
+        delta = served - per_user[other]
+        spread = np.percentile(delta[resample].mean(axis=1), [2.5, 97.5], axis=0)
+        differences[other] = {
+            metric: {"mean": delta[:, i].mean(), "ci95": list(spread[:, i])} for i, metric in enumerate(METRICS)
+        }
     return {
         "split": split,
         "users": users,
@@ -115,7 +157,7 @@ def evaluate(split: str) -> Dict[str, Any]:
         "model": embedder.version,
         "python": platform.python_version(),
         "systems": table,
-        f"ndcg@{K}_gain_of_local_engine_over": differences,
+        "change_with_local_engine_over": differences,
     }
 
 
@@ -136,23 +178,26 @@ def main() -> None:
     result = rounded(evaluate(args.split))
 
     print(f"{result['users']} users, {result['books']} books, {args.split} split, 95% bootstrap intervals\n")
-    print(f"| ranker | hit rate@{K} | nDCG@{K} | genre variety | catalogue shown |\n|---|---|---|---|---|")
+    print(f"| ranker | hit rate@{K} | nDCG@{K} | shelf coverage | genre miscalibration | catalogue shown |")
+    print("|---|---|---|---|---|---|")
     for name, row in result["systems"].items():
         cells = [
             f"{metric['mean']:.3f} ({metric['ci95'][0]:.3f} to {metric['ci95'][1]:.3f})"
             for metric in (row[f"hit_rate@{K}"], row[f"ndcg@{K}"])
         ]
-        cells += [f"{row['genre_variety']['mean']:.2f}", f"{row['catalogue_coverage']:.0%}"]
-        print(f"| {name} | {' | '.join(cells)} |")
-    print(f"\nnDCG@{K} gain of the served local engine, paired by user:")
-    for name, row in result[f"ndcg@{K}_gain_of_local_engine_over"].items():
-        print(f"  over {name}: {row['mean']:+.3f} ({row['ci95'][0]:+.3f} to {row['ci95'][1]:+.3f})")
+        cells += [f"{row['shelf_coverage']['mean']:.2f}", f"{row['genre_miscalibration']['mean']:.2f}"]
+        print(f"| {name} | {' | '.join([*cells, format(row['catalogue_coverage'], '.0%')])} |")
+    print("\nChange with the served local engine, paired by reader:")
+    changes = result["change_with_local_engine_over"]
+    for name, row in changes.items():
+        for metric in METRICS[:4]:
+            low, high = row[metric]["ci95"]
+            print(f"  {metric} over {name}: {row[metric]['mean']:+.3f} ({low:+.3f} to {high:+.3f})")
     if args.json:
         args.json.write_text(json.dumps(result, indent=1) + "\n")
     if args.check:
-        gains = result[f"ndcg@{K}_gain_of_local_engine_over"]
         served, chance = (result["systems"][n][f"ndcg@{K}"]["mean"] for n in ("served: local engine", "random"))
-        if gains["previous heuristic (v1)"]["ci95"][0] <= 0 or served < 3 * chance:
+        if changes["previous heuristic (v1)"][f"ndcg@{K}"]["ci95"][0] <= 0 or served < 3 * chance:
             raise SystemExit("quality check failed")
 
 

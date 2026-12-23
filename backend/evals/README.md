@@ -16,6 +16,26 @@ the choice of model were made on the development split. The test split was first
 fixed, and rerun only to confirm that a later refactor left the numbers identical.
 Intervals are 95% bootstraps over readers.
 
+**Metrics.** Besides hit rate and nDCG:
+
+- *Genre miscalibration* is the divergence, in bits, between the genre mix of the shelf and of the six shown (Steck,
+  2018). 0 is a match. It uses catalogue genres only, so it does not depend on how the ranker groups tastes.
+- *Shelf coverage* is the share of shelf books that are the closest one to at least one of the six. Random scores
+  about 0.76 on it, so it shows domination by one book, not quality.
+
+**Second look at the test split.** On mixed shelves one book could supply most of the suggestions, so the ranker was
+changed to split a shelf into tastes and share the slots between them. That is a design change made after the test
+split had been seen, so the test numbers are now a second look and slightly less independent than the first. The new
+settings (`SAME_TASTE`, `TASTE_FOCUS`, `SPECIFIC_BONUS`) were chosen on the development split and on one reported example
+shelf (Dune, The Night Circus, Beloved), and the test split was run once afterwards. Every setting tried
+that split tastes lost some nDCG on the development split. The one kept gives up 0.021 there (0.014 on test) for
+miscalibration down from 1.37 to 0.99 (1.36 to 0.91 on test) and shelf coverage up from 0.76 to 0.86 (0.77 to 0.87).
+
+Held-out ratings favour widely read books, whichever taste they serve, so they reward spending more slots on the taste
+with the more popular neighbours. Whether readers prefer the proportional list can only be settled with real users.
+The first run is kept in `results/2026-12-23_test.json`, the second in `results/2026-12-23_test_tastes.json`; the
+"before" row reproduces the first exactly.
+
 **Limits**
 
 - These are not BookVe users, and there are no web novels in the data.

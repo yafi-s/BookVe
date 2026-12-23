@@ -12,19 +12,21 @@ docker compose up --build      # then open http://localhost:3000
 
 Scored on finding books that 500 public Goodreads readers liked and the ranker had not seen (six shown per reader, held-out split, 95% intervals):
 
-| ranker | hit rate@6 | nDCG@6 | share of catalogue shown |
-|---|---|---|---|
-| random | 0.330 (0.290 to 0.372) | 0.067 (0.057 to 0.077) | 100% |
-| BookVe v1 heuristic | 0.654 (0.612 to 0.694) | 0.216 (0.199 to 0.236) | 62% |
-| most popular | 0.770 (0.732 to 0.808) | 0.302 (0.281 to 0.325) | 3% |
-| lexical engine (no model file) | 0.790 (0.756 to 0.824) | 0.292 (0.272 to 0.314) | 88% |
-| **local engine (default)** | **0.808 (0.774 to 0.844)** | **0.309 (0.289 to 0.330)** | **72%** |
+| ranker | hit rate@6 | nDCG@6 | genre mismatch with shelf | share of catalogue shown |
+|---|---|---|---|---|
+| random | 0.330 (0.290 to 0.372) | 0.067 (0.057 to 0.077) | 3.67 | 100% |
+| BookVe v1 heuristic | 0.654 (0.612 to 0.694) | 0.216 (0.199 to 0.236) | 1.33 | 62% |
+| most popular | 0.770 (0.732 to 0.808) | 0.302 (0.281 to 0.325) | 3.09 | 3% |
+| lexical engine (no model file) | 0.788 (0.752 to 0.824) | 0.283 (0.264 to 0.305) | 0.76 | 88% |
+| **local engine (default)** | **0.796 (0.762 to 0.830)** | **0.295 (0.275 to 0.317)** | **0.91** | **81%** |
+| local engine without taste groups | 0.808 (0.774 to 0.844) | 0.309 (0.289 to 0.330) | 1.36 | 72% |
 
-- The local engine clearly beats the v1 heuristic (nDCG +0.093, 95% interval +0.074 to +0.111).
-- It does **not** clearly beat "show everyone the most popular books" (+0.007, -0.017 to +0.030). It matches that while drawing on 72% of the catalogue instead of 3%.
+- The local engine clearly beats the v1 heuristic (nDCG +0.079, 95% interval +0.061 to +0.097).
+- It does **not** beat "show everyone the most popular books" on accuracy (-0.007, -0.031 to +0.017). It matches that while following each reader's genres and drawing on 81% of the catalogue instead of 3%.
+- Splitting a shelf into tastes costs a little accuracy (nDCG -0.014, -0.025 to -0.003). It is on because without it one book could take most of a mixed shelf's suggestions: *Dune*, *The Night Circus* and *Beloved* got no science fiction. A shelf with one taste ranks exactly as before.
 - Embeddings alone did worse than v1 (0.180). They help only when combined with the lexical score.
 
-These are not BookVe users, and the catalogue is small and full of famous books. [backend/evals](backend/evals/README.md) has the method, the full table and the limits. To reproduce, from `backend/`:
+These are not BookVe users, and the catalogue is small and full of famous books. [backend/evals](backend/evals/README.md) has the method, the metrics and the limits; this was the second look at the held-out split. To reproduce, from `backend/`:
 
 ```
 pip install -r requirements-dev.txt
@@ -81,7 +83,8 @@ The code is in `backend/app/recommender`; `ranking.py` and `lexical.py` are pure
 - **Load** the shelf and up to 1,200 candidates, preferring the reader's authors and genres. Owned works are dropped in any edition.
 - **Compare** every shelf book with every candidate, by embedding (`bge-small-en-v1.5`) and by TF-IDF over author, genre, theme and description. Each shelf book's scores are standardized, so one with a generic description does not dominate.
 - **Score** by the shelf average, weighted by status (Completed, Reading, To Read), plus a small prior for how widely liked a book is.
-- **Diversify** with maximal marginal relevance and at most two books per author.
+- **Split** the shelf into tastes: books that rank the candidates alike are grouped, and each suggestion goes to the taste furthest below its share of the shelf. For a taste resting on one book, sharing a genre *and* a theme or author counts for more than either alone.
+- **Diversify** within that with maximal marginal relevance and at most two books per author.
 - **Explain** from the evidence: the closest shelf book and the themes or author the two share. No text is generated.
 - **Rerank** (optional) with Gemini, OpenAI, Anthropic or Ollama. The model sees the top 12 and returns IDs, which are checked against that list. It gets 4 seconds; on any failure the local order stands and the provider is left alone for five minutes.
 
@@ -94,13 +97,13 @@ Median of three runs of 50 requests, one at a time, in process against a local M
 |---|---|---|---|---|
 | dashboard | 10 | 11 → 2 | 10 → 3 | 14 → 4 |
 | dashboard | 50 | 51 → 2 | 52 → 4 | 58 → 5 |
-| dashboard | 200 | 202 → 4 | 198 → 9 | 217 → 12 |
-| recommendations | 10 | 23 → 6 | 59 → 47 | 146 → 70 |
-| recommendations | 50 | 103 → 7 | 135 → 53 | 220 → 78 |
-| recommendations | 200 | 404 → 9 | 406 → 60 | 492 → 90 |
-| search | any | 2 → 1 | 247 → 106 | 253 → 107 |
+| dashboard | 200 | 202 → 4 | 198 → 9 | 217 → 10 |
+| recommendations | 10 | 23 → 6 | 59 → 48 | 146 → 63 |
+| recommendations | 50 | 103 → 7 | 135 → 63 | 220 → 95 |
+| recommendations | 200 | 404 → 9 | 406 → 91 | 492 → 122 |
+| search | any | 2 → 1 | 247 → 107 | 253 → 107 |
 
-v1 is commit `caf3b48` with its own pinned dependencies and no key, so its times leave out any LLM call. Search is faster because its two sources are now queried together. With a small shelf, recommendations cost about the same as v1; they no longer slow down as the shelf grows.
+v1 is commit `caf3b48` with its own pinned dependencies and no key, so its times leave out any LLM call. Search is faster because its two sources are now queried together. With a small shelf, recommendations cost about the same as v1; they now slow down far less as the shelf grows.
 
 Reproduce from `backend/` with `python benchmarks/api_latency.py`; raw output is in `backend/benchmarks/results`.
 
