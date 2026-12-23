@@ -51,6 +51,13 @@ def test_unknown_similarity_is_neutral():
     assert not np.isnan(ranking.standardize(np.full((2, 3), np.nan))).any()
 
 
+def test_an_adaptation_of_an_owned_book_is_dropped():
+    shelf = [{"_id": "1", "title": "The Hobbit", "author": "J.R.R. Tolkien"}, {"_id": "2", "title": "Batman: Hush"}]
+    titles = ["The Hobbit: Graphic Novel", "Batman: Year One", "Dune: Messiah"]
+    found = ranking.eligible(shelf, [{"_id": title, "title": title, "author": "Someone"} for title in titles])
+    assert [book["title"] for book in found] == titles[1:]
+
+
 def test_finished_books_count_more_than_wished_for_ones():
     evidence = np.array([[1.0, 0.0], [0.0, 1.0]])
     shelf = [book("f", status="Completed"), book("w", status="To Read")]
@@ -150,7 +157,7 @@ def test_medium_follows_a_single_medium_shelf():
 def test_reason_without_shared_themes_claims_none():
     pick = ranking.explain(book("x", "New", "N"), np.array([0.4]), [book("s", "Old", "O", status="Reading")])
     assert pick.shared_themes == []
-    assert pick.why == "The closest book to it on your shelf is Old, going by description."
+    assert pick.why == "The closest match on your shelf is Old, going by description."
 
 
 def test_reason_names_the_shared_author_and_themes():
@@ -213,14 +220,17 @@ def test_shelves_with_the_local_engine():
     check_single_taste_shelves(vectors)
 
 
-@pytest.mark.model
 def test_demo_export_matches_the_catalogue():
+    from app.recommender.learned.library import SERIES, load_entries
     from evals.export_demo import OUTPUT
 
-    demo = json.loads(OUTPUT.read_text(encoding="utf-8"))
-    catalog = {b["id"]: b for b in load_catalog()}
-    assert {b["id"] for b in demo["books"]} == set(catalog)
-    for entry in demo["books"]:
-        assert entry["title"] == catalog[entry["id"]]["title"]
-        assert len(entry["neighbors"]) == 20
-        assert entry["id"] not in {n["id"] for n in entry["neighbors"]}
+    demo = json.loads(OUTPUT.read_text(encoding="utf-8"))["books"]
+    titles = {b["id"]: b["title"] for b in load_entries()}
+    kinds = {entry["id"]: entry["kind"] in SERIES for entry in demo}
+    assert {b["id"] for b in load_catalog()} == {id for id, series in kinds.items() if not series}
+    assert sum(kinds.values()) > 90
+    for entry in demo:
+        assert entry["title"] == titles[entry["id"]]
+        found = [n["id"] for n in entry["neighbors"]]
+        assert entry["id"] not in found and set(found) <= set(kinds)
+        assert sum(kinds[id] == kinds[entry["id"]] for id in found) >= 3, entry["title"]

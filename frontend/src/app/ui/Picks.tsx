@@ -1,8 +1,9 @@
 import { useState, type ReactElement } from 'react';
 import { Link } from 'wouter';
 import { useLibrary } from '../client/library';
-import type { Book, Engine, Recommendation, ShelfBook } from '../client/types';
+import type { Book, Engine, Medium, Recommendation, ShelfBook } from '../client/types';
 import { useLoad } from '../lib/hooks';
+import { isSeries, plural } from '../lib/progress';
 import { findCause, joinWords, unnamedThemes } from '../lib/recommend';
 import { PreviewDialog } from '../screens/PreviewDialog';
 import { AddButtons } from './AddButtons';
@@ -10,6 +11,7 @@ import { Cover } from './Cover';
 import { Problem } from './Problem';
 
 const ENGINE_NOTE: Record<Engine, string> = {
+  learned: 'Ranked by models trained on what 38,000 readers loved and, for manga and manhwa, on what fans recommend to each other.',
   local: 'Matched by an embedding model that compares what the books are about.',
   lexical: 'Matched by shared words and subjects in the book descriptions.',
   llm: 'Chosen and explained by a language model that was given your shelf.',
@@ -63,6 +65,7 @@ function Pick({ pick, detailed, onPreview }: { pick: Recommendation; detailed: b
           </button>
         </h3>
         <p className="muted">{pick.book.author}</p>
+        {isSeries(pick.book) && <p className="muted pick-kind">{pick.book.kind}{pick.book.pages ? `, ${plural(pick.book.pages, 'chapter')}` : ''}</p>}
         {detailed && pick.book.description && <p className="pick-about">{pick.book.description}</p>}
         <div className="why">
           {!named && <p>{causeLine(causes, pick.becauseOf.map((c) => c.title))}</p>}
@@ -75,10 +78,10 @@ function Pick({ pick, detailed, onPreview }: { pick: Recommendation; detailed: b
   );
 }
 
-export function Picks({ limit, detailed = false }: { limit: number; detailed?: boolean }) {
+export function Picks({ limit, medium = 'all', detailed = false }: { limit: number; medium?: Medium; detailed?: boolean }) {
   const { client, tasteKey } = useLibrary();
   const [preview, setPreview] = useState<Book | null>(null);
-  const { current, previous, retry } = useLoad(tasteKey ? `${limit}/${tasteKey}` : null, (signal) => client.recommend(limit, signal));
+  const { current, previous, retry } = useLoad(tasteKey ? `${limit}/${medium}/${tasteKey}` : null, (signal) => client.recommend(limit, medium, signal));
 
   if (current.state === 'error') return <Problem what="Suggestions didn’t load." error={current.error} onRetry={retry} />;
   const data = current.state === 'ready' ? current.data : previous;

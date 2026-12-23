@@ -17,6 +17,7 @@ from app.config import settings
 from app.core import metadata
 from app.core.external_apis import GoogleBooksAPI, anilist_api
 from app.db.mongodb import ENRICHMENT_TTL
+from app.recommender.learned.engine import engine
 from app.recommender.ranking import STATUS_WEIGHT
 from app.recommender.text import work_key
 
@@ -88,10 +89,12 @@ async def _more_like(db, shelf: List[Dict[str, Any]]) -> None:
 async def _find_cover(db, item: Dict[str, Any]) -> None:
     if item.get("cover_image_url"):
         return
-    wanted = work_key(item)
-    for book in await _google(db, f"cover:{item['id']}", f"{item['title']} {item['author']}", "all"):
-        # Only the same work: a wrong cover is worse than none.
-        if book.get("cover_image_url") and work_key(book) == wanted:
+    wanted, series = work_key(item), engine.place({"_id": item["id"]})
+    volume = " Vol. 1" if series and series.is_series else ""
+    for book in await _google(db, f"cover:{item['id']}", f"{item['title']}{volume} {item['author']}", "all"):
+        # Only the same work, or a volume of the same series: a wrong cover is worse than none.
+        same = work_key(book) == wanted or (volume and engine.place(book) == series)
+        if book.get("cover_image_url") and same:
             await db.global_book_metadata.update_one(
                 {"_id": item["id"]}, {"$set": {"cover_image_url": book["cover_image_url"]}}
             )

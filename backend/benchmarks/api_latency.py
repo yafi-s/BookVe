@@ -50,6 +50,33 @@ def percentile(values, q):
     return ordered[min(len(ordered) - 1, int(q * len(ordered)))]
 
 
+async def learned_library(db, readers, rng, now) -> None:
+    """The library of 20,000 titles, and shelves of the better-known fifth of it: four books to one series."""
+    from app.recommender.learned.engine import engine
+    from app.recommender.learned.library import SERIES, load_entries
+    from app.seed import seed_library
+
+    await seed_library(db)
+    if not engine.load():
+        raise SystemExit("the learned recommender is unavailable")
+    entries = [entry for entry in load_entries() if not entry["id"].startswith("seed_")]
+    series = [entry["id"] for entry in entries if entry["kind"] in SERIES][:2000]
+    books = [entry["id"] for entry in entries if entry["kind"] not in SERIES][:2000]
+    await db.user_books.delete_many({})
+    for size, reader in readers.items():
+        shelf = rng.sample(books, size - size // 5) + rng.sample(series, size // 5)
+        await db.user_books.insert_many(
+            [
+                {
+                    "user_id": reader, "book_ref_id": title, "pages_read": 0, "notes": [], "added_at": now,
+                    "status": rng.choice(["Completed", "Reading", "To Read"]), "last_updated": now,
+                    "is_webnovel": False,
+                }
+                for title in shelf
+            ]
+        )
+
+
 async def main(args) -> None:
     commands = Commands()
     monitoring.register(commands)
@@ -122,6 +149,9 @@ async def main(args) -> None:
             raise SystemExit("model unavailable; run: python -m app.recommender.embedder")
         await vectors_for(db, await db.global_book_metadata.find({}).to_list(length=None), CATALOGUE)
 
+    if args.learned:
+        await learned_library(db, readers, rng, now)
+
     rows = []
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://bench") as client:
         for path, params in {
@@ -172,4 +202,5 @@ if __name__ == "__main__":
     parser.add_argument("--upstream-ms", type=float, default=100)
     parser.add_argument("--label", default="current")
     parser.add_argument("--json", type=Path)
+    parser.add_argument("--learned", action="store_true", help="with the 20,000-title library and the learned engine")
     asyncio.run(main(parser.parse_args()))

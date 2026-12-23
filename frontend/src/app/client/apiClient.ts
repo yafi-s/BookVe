@@ -1,6 +1,6 @@
 import { resolvePatch } from '../lib/progress';
 import { loadCatalog, pickStarters } from './demoClient';
-import { ClientError, type Book, type BookveClient, type Engine, type Note, type ShelfBook, type Status } from './types';
+import { ClientError, type Book, type BookveClient, type Engine, type Kind, type Note, type ShelfBook, type Status } from './types';
 
 const SESSION_KEY = 'bookve_session_id';
 const TIMEOUT_MS = 30_000;
@@ -16,6 +16,7 @@ interface WireBook {
   categories?: string[] | null;
   published_year?: number | null;
   published_date?: string | null;
+  kind?: Kind;
 }
 interface WireNote {
   note_id: string;
@@ -50,6 +51,7 @@ const toBook = (b: Omit<WireBook, 'isbn'>, id: string): Book => ({
   id,
   title: b.title,
   author: b.author,
+  kind: b.kind ?? 'book',
   pages: b.total_pages || null,
   year: yearOf(b),
   categories: b.categories ?? [],
@@ -137,8 +139,8 @@ export function createApiClient(baseUrl: string): BookveClient {
     remove: async (id, leaving) => void (await call(`/books/${id}`, { method: 'DELETE', keepalive: leaving })),
     addNote: async (id, text) => toNote(await call<WireNote>(`/books/${id}/notes`, { method: 'POST', body: JSON.stringify({ text }) })),
     removeNote: async (id, noteId) => void (await call(`/books/${id}/notes/${noteId}`, { method: 'DELETE' })),
-    async recommend(limit, signal) {
-      const wire = await call<WireRecommendations>(`/recommendations/?limit=${limit}`, { signal });
+    async recommend(limit, medium, signal) {
+      const wire = await call<WireRecommendations>(`/recommendations/?limit=${limit}&kind=${medium}`, { signal });
       return {
         engine: wire.engine ?? 'lexical',
         items: wire.recommendations.map((r) => ({

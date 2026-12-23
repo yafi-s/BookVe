@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { messageOf, useLibrary } from '../client/library';
 import type { Note, ShelfBook, ShelfPatch, Status } from '../client/types';
-import { plural, resolvePatch, STATUS_LABEL, STATUS_ORDER } from '../lib/progress';
+import { plural, resolvePatch, STATUS_LABEL, STATUS_ORDER, place, unitOf } from '../lib/progress';
 import { Cover, Glow } from '../ui/Cover';
 import { Dialog } from '../ui/Dialog';
 import { BookFacts } from '../ui/BookFacts';
@@ -77,7 +77,7 @@ export function BookDialog({ entry, onClose }: { entry: ShelfBook; onClose: () =
 
           <div className="progress">
             <div className="progress-page">
-              <label htmlFor={`${id}-page`}>I’m on page</label>
+              <label htmlFor={`${id}-page`}>I’m on {unitOf(entry.book)}</label>
               <input
                 id={`${id}-page`}
                 type="text"
@@ -95,8 +95,8 @@ export function BookDialog({ entry, onClose }: { entry: ShelfBook; onClose: () =
               <input
                 type="range"
                 className="pages"
-                aria-label="Page reached"
-                aria-valuetext={`Page ${shown.pagesRead} of ${pages}`}
+                aria-label={`${place(shown).split(' ')[0]} reached`}
+                aria-valuetext={`${place(shown)} of ${pages}`}
                 min={0}
                 max={pages}
                 value={shown.pagesRead}
@@ -108,7 +108,7 @@ export function BookDialog({ entry, onClose }: { entry: ShelfBook; onClose: () =
               />
             )}
             <p className={saveState.failed ? 'save-failed' : 'muted'}>
-              {!saveState.failed && pages && `${Math.round((shown.pagesRead / pages) * 100)}% read, ${plural(pages - shown.pagesRead, 'page')} left. `}
+              {!saveState.failed && pages && `${Math.round((shown.pagesRead / pages) * 100)}% read, ${plural(pages - shown.pagesRead, unitOf(entry.book))} left. `}
               <span role="status">{draft ? 'Saving' : saveState.text}</span>
             </p>
           </div>

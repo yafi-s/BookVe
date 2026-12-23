@@ -37,10 +37,11 @@ class Pick:
     why: str = ""
 
 
-def eligible(shelf: Sequence[Book], candidates: Sequence[Book]) -> List[Book]:
-    """Drop owned works in any edition, repeated editions, and the wrong medium."""
+def eligible(shelf: Sequence[Book], candidates: Sequence[Book], any_medium: bool = False) -> List[Book]:
+    """Drop owned works in any edition, repeated editions, and (unless ``any_medium``) the wrong medium."""
     owned_ids = {book["_id"] for book in shelf}
     owned_works = {work_key(book) for book in shelf}
+    owned_titles = {fold(book.get("title") or "") for book in shelf}
     media = {bool(book.get("is_webnovel")) for book in shelf}
 
     best: Dict[tuple, Book] = {}
@@ -48,7 +49,10 @@ def eligible(shelf: Sequence[Book], candidates: Sequence[Book]) -> List[Book]:
         key = work_key(book)
         if not key[0] or book["_id"] in owned_ids or key in owned_works:
             continue
-        if len(media) == 1 and bool(book.get("is_webnovel")) not in media:
+        title, colon, _ = (book.get("title") or "").partition(":")
+        if colon and fold(title) in owned_titles:
+            continue  # "The Hobbit: Graphic Novel" says little to someone who has The Hobbit
+        if not any_medium and len(media) == 1 and bool(book.get("is_webnovel")) not in media:
             continue
         if key not in best or _richness(book) > _richness(best[key]):
             best[key] = book
@@ -104,22 +108,27 @@ def tastes(shelf: Sequence[Book], evidence: np.ndarray) -> List[List[int]]:
     Average-linkage clustering on the correlation between rows of evidence, so it needs no
     extra model call and no number of groups. A shelf with one taste gives one group.
     """
+    return group_alike(evidence, _weights(shelf), SAME_TASTE)
+
+
+def group_alike(evidence: np.ndarray, weights: np.ndarray, same: float) -> List[List[int]]:
+    """Rows whose average correlation is ``same`` or more, heaviest group first."""
     centred = evidence - evidence.mean(axis=1, keepdims=True)
     norms = np.linalg.norm(centred, axis=1, keepdims=True)
     unit = centred / np.where(norms > 0, norms, 1.0)
-    groups = [[i] for i in range(len(shelf))]
+    groups = [[i] for i in range(len(evidence))]
     between = unit @ unit.T
     np.fill_diagonal(between, -np.inf)
     while len(groups) > 1:
         i, j = sorted(np.unravel_index(int(np.argmax(between)), between.shape))
-        if between[i, j] < SAME_TASTE:
+        if between[i, j] < same:
             break
         merged = (len(groups[i]) * between[i] + len(groups[j]) * between[j]) / (len(groups[i]) + len(groups[j]))
         between[i], between[:, i] = merged, merged
         between[i, i] = -np.inf
         between = np.delete(np.delete(between, j, axis=0), j, axis=1)
         groups[i] += groups.pop(j)
-    return sorted((sorted(g) for g in groups), key=lambda g: -_weights([shelf[i] for i in g]).sum())
+    return sorted((sorted(g) for g in groups), key=lambda g: -weights[g].sum())
 
 
 def choose(
@@ -200,8 +209,43 @@ def _specific(shelf: Sequence[Book], candidates: Sequence[Book], groups: Sequenc
     )
 
 
-def explain(book: Book, column: np.ndarray, shelf: Sequence[Book]) -> Pick:
-    """Say why from evidence only: the closest shelf books and the themes they share."""
+def share_out(parts: Sequence[Tuple[float, Sequence[Pick]]], limit: int) -> List[Pick]:
+    """Merge ranked lists, giving each its share of the places (Sainte-Lague), with the author cap over all."""
+    waiting = [list(picks) for _, picks in parts]
+    seats = [0] * len(parts)
+    authors: Counter = Counter()
+    works: set = set()
+    chosen: List[Pick] = []
+    while len(chosen) < limit and any(waiting):
+        part = max(
+            (i for i, picks in enumerate(waiting) if picks), key=lambda i: (parts[i][0] / (2 * seats[i] + 1), -i)
+        )
+        pick = waiting[part].pop(0)
+        author, work = fold(pick.book.get("author") or ""), work_key(pick.book)
+        if work in works or (author and author != "unknown author" and authors[author] >= MAX_PER_AUTHOR):
+            continue
+        works.add(work)
+        authors[author] += 1
+        seats[part] += 1
+        chosen.append(pick)
+    return chosen
+
+
+def from_readers(book: Book, anchor: Book, percent: int) -> Pick:
+    """A pick made from what other readers loved, with the share of them that loved both."""
+    mine = {theme.lower() for theme in themes_of(book)}
+    shared = [theme for theme in themes_of(anchor) if theme.lower() in mine][:4]
+    why = f"{percent}% of readers who loved {anchor['title']} loved this too."
+    if shared:
+        why += f" They share {_join(shared[:3])}."
+    return Pick(book=book, because_of=[anchor], shared_themes=shared, why=why)
+
+
+def explain(book: Book, column: np.ndarray, shelf: Sequence[Book], basis: str = ", going by description") -> Pick:
+    """Say why from evidence only: the closest shelf books and the themes they share.
+
+    ``basis`` is what "closest" rests on, for when there is nothing better to say.
+    """
     strength = _weights(shelf) * column
     order = np.argsort(-strength, kind="stable")[:3].tolist()
     mine = {theme.lower() for theme in themes_of(book)}
@@ -237,7 +281,7 @@ def explain(book: Book, column: np.ndarray, shelf: Sequence[Book]) -> Pick:
     elif shared:
         why = f"Shares {_join(shared[:3])} with {anchor['title']}{where}."
     else:
-        why = f"The closest book to it on your shelf is {anchor['title']}, going by description."
+        why = f"The closest match on your shelf is {anchor['title']}{basis}."
     if len(because) > 1:
         why += f" It is also close to {because[1]['title']}."
     return Pick(book=book, because_of=because, shared_themes=shared, why=why)
@@ -257,4 +301,6 @@ _GENRES = {
     "Graphic Novels", "Historical Fiction", "History", "Horror", "Humor", "Literary Fiction", "Memoir", "Mystery",
     "Philosophy", "Poetry", "Psychology", "Romance", "Science", "Science Fiction", "Self-Help", "Short Stories",
     "Sports", "Thriller", "Travel", "True Crime", "Young Adult",
+    "Action", "Art", "Boys Love", "Comedy", "Crime", "Essays", "Food", "Girls Love", "Gourmet", "Historical", "Music",
+    "Nature", "Paranormal", "Politics", "Psychological", "Religion", "School", "Slice of Life", "Supernatural",
 }

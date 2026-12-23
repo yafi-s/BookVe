@@ -1,15 +1,17 @@
-import type { Book, Recommendation, ShelfBook } from '../client/types';
+import type { Book, Kind, Medium, Recommendation, ShelfBook } from '../client/types';
+import { isSeries } from './progress';
 
 export interface CatalogBook {
   id: string;
   title: string;
   author: string;
+  kind?: Kind;
   total_pages: number | null;
   published_year?: number | null;
   categories?: string[];
   description?: string | null;
   cover_image_url?: string | null;
-  neighbors: { id: string; score: number; shared_themes: string[] }[];
+  neighbors: { id: string; score: number; shared_themes: string[]; share?: number }[];
 }
 
 export interface Catalog {
@@ -23,6 +25,7 @@ export const fromCatalog = (b: CatalogBook): Book => ({
   id: b.id,
   title: b.title,
   author: b.author,
+  kind: b.kind ?? 'book',
   pages: b.total_pages || null,
   year: b.published_year ?? null,
   categories: b.categories ?? [],
@@ -30,10 +33,10 @@ export const fromCatalog = (b: CatalogBook): Book => ({
   description: b.description ?? null,
 });
 
-// These follow backend/app/recommender/ranking.py.
+// These follow backend/app/recommender: ranking.py, and learned/books.py for how alike two books must be.
 /** Finished books say the most about taste; unread ones only say what someone was curious about. */
 const WEIGHT = { Completed: 1, Reading: 0.8, 'To Read': 0.5 } as const;
-const SAME_TASTE = 20;
+const SAME_TASTE = 10;
 const TASTE_FOCUS = 0.5;
 const SPECIFIC_BONUS = 1;
 const MAX_PER_AUTHOR = 2;
@@ -64,7 +67,7 @@ export function tastes(catalog: Catalog, shelf: ShelfBook[]): ShelfBook[][] {
   }
 }
 
-interface Cause { entry: ShelfBook; score: number; themes: string[]; specific: boolean }
+interface Cause { entry: ShelfBook; score: number; themes: string[]; specific: boolean; share?: number }
 
 /** The best weighted neighbour, plus a little for each other shelf book that agrees. */
 const agreement = (causes: Cause[]) => causes.reduce((sum, c, i) => sum + (i === 0 ? c.score : c.score * 0.15), 0);
@@ -73,20 +76,22 @@ const agreement = (causes: Cause[]) => causes.reduce((sum, c, i) => sum + (i ===
  * Demo recommender. Each slot goes to the taste furthest below its share of the shelf, then to
  * the best book for that taste, with a penalty for repeating a cause or an author.
  */
-export function recommendFromCatalog(catalog: Catalog, shelf: ShelfBook[], limit: number): Recommendation[] {
+export function recommendFromCatalog(catalog: Catalog, shelf: ShelfBook[], limit: number, medium: Medium = 'all'): Recommendation[] {
   const byId = new Map(catalog.books.map((b) => [b.id, b]));
   const owned = new Set(shelf.map((e) => e.book.id));
   const found = new Map<string, Cause[]>();
+  // Asked for nothing in particular, manga leads to manga and books to books.
+  const wanted = (book: CatalogBook, from: CatalogBook) => (medium === 'all' ? isSeries(book) === isSeries(from) : isSeries(book) === (medium === 'comics'));
 
   for (const entry of shelf) {
     const own = byId.get(entry.book.id);
     for (const n of own?.neighbors ?? []) {
       const book = byId.get(n.id);
-      if (!book || owned.has(n.id)) continue;
+      if (!book || owned.has(n.id) || !wanted(book, own!)) continue;
       const genres = book.categories ?? [];
       const sameGenre = genres.some((g) => own!.categories?.includes(g));
       const narrow = book.author === own!.author || n.shared_themes.some((t) => !genres.includes(t));
-      const cause = { entry, score: n.score * WEIGHT[entry.status], themes: n.shared_themes, specific: sameGenre && narrow };
+      const cause = { entry, score: n.score * WEIGHT[entry.status], themes: n.shared_themes, specific: sameGenre && narrow, share: n.share };
       found.set(n.id, [...(found.get(n.id) ?? []), cause]);
     }
   }
@@ -132,6 +137,7 @@ export function recommendFromCatalog(catalog: Catalog, shelf: ShelfBook[], limit
       book: fromCatalog(book),
       becauseOf: causes.map((c) => ({ id: c.entry.id, title: c.entry.book.title })),
       sharedThemes: [...new Set(causes.flatMap((c) => c.themes))].slice(0, 4),
+      share: first!.share,
       why: '',
     });
   }

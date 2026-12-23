@@ -18,6 +18,9 @@ class BookBase(BaseModel):
     categories: List[str] = []
     published_year: Optional[int] = None
     source: Optional[str] = None
+    kind: str = "book"  # or manga, manhwa, manhua, light novel
+    chapters: Optional[int] = None
+    volumes: Optional[int] = None
 
 
 class BookAdd(BaseModel):
@@ -83,11 +86,14 @@ class Recommendation(BaseModel):
     categories: List[str]
     cover_image_url: Optional[str] = None
     description: Optional[str] = None
+    kind: str = "book"
+    chapters: Optional[int] = None
+    volumes: Optional[int] = None
     why: str
     because_of: List[ShelfReference]
     shared_themes: List[str]
 
 
 class RecommendationsResponse(BaseModel):
-    engine: Literal["local", "lexical", "llm"]
+    engine: Literal["learned", "local", "lexical", "llm"]
     recommendations: List[Recommendation]

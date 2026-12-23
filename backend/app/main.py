@@ -10,8 +10,10 @@ from app.config import settings
 from app.core.http import close_client
 from app.db.mongodb import close_mongo_connection, connect_to_mongo, get_database
 from app.recommender.embedder import embedder
+from app.recommender.learned.engine import engine
+from app.recommender.service import engine_name
 from app.recommender.vectors import vectors_for
-from app.seed import seed_database
+from app.seed import seed_database, seed_library
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logging.getLogger("httpx").setLevel(logging.WARNING)  # it logs every URL, which here means what people search for
@@ -19,12 +21,18 @@ logger = logging.getLogger(__name__)
 
 
 async def warm_up(db) -> None:
-    """Load the model and embed the seed catalogue. Until then recommendations are lexical."""
+    """Load the models. Until each is ready, recommendations come from the next simpler ranker."""
+    try:
+        await seed_library(db)  # first: the learned models suggest titles from it
+        if await asyncio.to_thread(engine.load):
+            logger.info("Learned recommender ready")
+    except Exception:
+        logger.exception("Loading the learned recommender failed")
     try:
         if await asyncio.to_thread(embedder.load):
             books = await db.global_book_metadata.find({"source": "seed"}).to_list(length=None)
             await vectors_for(db, books, len(books))
-            logger.info("Recommendation model ready, %d seed books embedded", len(books))
+            logger.info("Embedding model ready, %d seed books embedded", len(books))
     except Exception:
         logger.exception("Warm-up failed")
 
@@ -69,4 +77,4 @@ async def root():
 
 @app.get("/health")
 async def health_check():
-    return {"status": "healthy", "engine": "local" if embedder.ready else "lexical"}
+    return {"status": "healthy", "engine": engine_name()}

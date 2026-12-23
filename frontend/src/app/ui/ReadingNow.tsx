@@ -1,6 +1,6 @@
 import { Link } from 'wouter';
 import type { ShelfBook } from '../client/types';
-import { fractionRead, plural, progressText } from '../lib/progress';
+import { fractionRead, place, plural, progressText, unitOf } from '../lib/progress';
 import { Cover, Glow } from './Cover';
 import { Meter } from './Meter';
 
@@ -24,12 +24,12 @@ export function ReadingNow({ entries }: { entries: ShelfBook[] }) {
           <div className="now-progress">
             <Meter read={fractionRead(now)} />
             <p>
-              {book.pages ? `Page ${now.pagesRead} of ${book.pages}` : `Page ${now.pagesRead}`}
-              {left !== null && <span>{plural(left, 'page')} left</span>}
+              {book.pages ? `${place(now)} of ${book.pages}` : place(now)}
+              {left !== null && <span>{plural(left, unitOf(book))} left</span>}
             </p>
           </div>
           <Link href={`/book/${now.id}`} className="button">
-            Update page<span className="sr-only"> in {book.title}</span>
+            Update {unitOf(book)}<span className="sr-only"> in {book.title}</span>
           </Link>
         </div>
         {others.length > 0 && (

@@ -1,6 +1,6 @@
 # BookVe frontend
 
-Book covers are the only decoration. The book being read stands large in front of its own blurred cover, suggestions follow with the shelf book that led to each, and the library sits below. Everything else is black, white and two typefaces.
+Book covers are the only decoration. The book being read stands large in front of its own blurred cover, suggestions follow with the shelf book that led to each, and the library sits below. Manga and manhwa count in chapters. Everything else is black, white and two typefaces.
 
 ![Home](docs/home-light.png)
 
@@ -25,4 +25,4 @@ Where things are, under `src/app`:
 - `client/types.ts`: the `BookveClient` interface. `apiClient.ts` and `demoClient.ts` implement it, and nothing else knows which one is running.
 - `client/library.tsx`: shelf state, undo, and the saved copy shown when the server can't be reached. A removed book is deleted on the server only once the undo time is over.
 - `ui/Cover.tsx`: covers at their true proportions, the plain fallback, and the blurred backdrop.
-- `lib/recommend.ts`: the demo's recommender, a small stand-in for the backend's that works from precomputed neighbours in `src/demo/catalog.json`.
+- `lib/recommend.ts`: the demo's recommender, a small stand-in for the backend's that works from the learned links between 500 well-known titles in `src/demo/catalog.json` (derived from goodbooks-10k, CC BY-SA 4.0).
