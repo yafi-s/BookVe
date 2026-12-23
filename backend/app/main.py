@@ -1,36 +1,50 @@
+import asyncio
+import logging
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from contextlib import asynccontextmanager
-import logging
 
+from app.api.endpoints import books, dashboard, recommendations, session
 from app.config import settings
-from app.db.mongodb import connect_to_mongo, close_mongo_connection
-from app.api.endpoints import session, books, dashboard, recommendations
+from app.core.http import close_client
+from app.db.mongodb import close_mongo_connection, connect_to_mongo, get_database
+from app.recommender.embedder import embedder
+from app.recommender.vectors import vectors_for
+from app.seed import seed_database
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
-)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+logging.getLogger("httpx").setLevel(logging.WARNING)  # it logs every URL, which here means what people search for
 logger = logging.getLogger(__name__)
+
+
+async def warm_up(db) -> None:
+    """Load the model and embed the seed catalogue. Until then recommendations are lexical."""
+    try:
+        if await asyncio.to_thread(embedder.load):
+            books = await db.global_book_metadata.find({"source": "seed"}).to_list(length=None)
+            await vectors_for(db, books, len(books))
+            logger.info("Recommendation model ready, %d seed books embedded", len(books))
+    except Exception:
+        logger.exception("Warm-up failed")
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup
-    logger.info("Starting up BookVe API...")
     await connect_to_mongo(settings.MONGODB_URL, settings.DATABASE_NAME)
+    added = await seed_database(get_database())
+    if added:
+        logger.info("Loaded %d books into the starter catalogue", added)
+    warming = asyncio.create_task(warm_up(get_database()))
     yield
-    # Shutdown
-    logger.info("Shutting down BookVe API...")
+    warming.cancel()
+    await asyncio.gather(warming, return_exceptions=True)
+    await close_client()
     await close_mongo_connection()
 
-app = FastAPI(
-    title=settings.APP_NAME,
-    version=settings.APP_VERSION,
-    lifespan=lifespan
-)
 
-# Configure CORS
+app = FastAPI(title=settings.APP_NAME, version=settings.APP_VERSION, lifespan=lifespan)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.BACKEND_CORS_ORIGINS.split(","),
@@ -39,20 +53,20 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Include routers
-app.include_router(session.router, prefix=f"{settings.API_V1_STR}/session", tags=["session"])
-app.include_router(books.router, prefix=f"{settings.API_V1_STR}/books", tags=["books"])
-app.include_router(dashboard.router, prefix=f"{settings.API_V1_STR}/dashboard", tags=["dashboard"])
-app.include_router(recommendations.router, prefix=f"{settings.API_V1_STR}/recommendations", tags=["recommendations"])
+for name, module in {
+    "session": session,
+    "books": books,
+    "dashboard": dashboard,
+    "recommendations": recommendations,
+}.items():
+    app.include_router(module.router, prefix=f"{settings.API_V1_STR}/{name}", tags=[name])
+
 
 @app.get("/")
 async def root():
-    return {
-        "message": "Welcome to BookVe API",
-        "version": settings.APP_VERSION,
-        "docs": "/docs"
-    }
+    return {"message": "Welcome to BookVe API", "version": settings.APP_VERSION, "docs": "/docs"}
+
 
 @app.get("/health")
 async def health_check():
-    return {"status": "healthy"} 
+    return {"status": "healthy", "engine": "local" if embedder.ready else "lexical"}

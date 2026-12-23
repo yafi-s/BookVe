@@ -1,30 +1,23 @@
-from fastapi import APIRouter, Depends, HTTPException
-import logging
+from fastapi import APIRouter, BackgroundTasks, Depends, Query
 
-from app.db.mongodb import get_database
 from app.api.deps import get_current_user_id
-from app.core.llm_service import LLMService
+from app.core.enrichment import enrich
+from app.db.mongodb import get_database
+from app.recommender.service import recommend
+from app.schemas.book import RecommendationsResponse
 
 router = APIRouter()
-logger = logging.getLogger(__name__)
 
-@router.get("/")
+
+@router.get("", include_in_schema=False, response_model=RecommendationsResponse)
+@router.get("/", response_model=RecommendationsResponse)
 async def get_recommendations(
-    user_id: str = Depends(get_current_user_id)
+    background: BackgroundTasks,
+    limit: int = Query(6, ge=1, le=12),
+    user_id: str = Depends(get_current_user_id),
 ):
-    """
-    Get book recommendations based on user's reading history.
-    Returns only book cards (no LLM text).
-    """
+    """Books close to the reader's shelf, each with the evidence for it. Needs no API key."""
     db = get_database()
-    service = LLMService()
-
-    try:
-        recommendations = await service.get_recommendations(db, user_id)
-    except Exception as exc:
-        logger.error("Failed to build recommendations: %s", exc)
-        raise HTTPException(status_code=500, detail="Failed to build recommendations")
-
-    return {
-        "recommendations": recommendations
-    }
+    body, shelf = await recommend(db, user_id, limit)
+    background.add_task(enrich, db, shelf, body["recommendations"])
+    return body
