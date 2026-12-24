@@ -9,7 +9,8 @@ LOCAL_MONGODB = "mongodb://localhost:27017/bookve"
 
 def _mongodb_url() -> str:
     """MONGODB_URI is the name Atlas gives the address in a Vercel project, after a prefix if one was chosen there."""
-    names = ["MONGODB_URI", *sorted(name for name in os.environ if name.endswith(("_MONGODB_URI", "_MONGODB_URL")))]
+    prefixed = sorted(name for name in os.environ if name.endswith(("_MONGODB_URI", "_MONGODB_URL")))
+    names = ["MONGODB_URI", *(name for name in prefixed if not name.startswith("TEST_"))]
     return next((os.environ[name] for name in names if os.environ.get(name)), LOCAL_MONGODB)
 
 

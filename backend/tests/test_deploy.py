@@ -79,6 +79,7 @@ async def test_on_vercel_everything_is_ready_before_the_first_request(mongo_avai
 def test_the_names_atlas_gives_the_address_are_understood(monkeypatch, name):
     for other in [key for key in os.environ if "MONGODB_UR" in key]:
         monkeypatch.delenv(other)
+    monkeypatch.setenv("TEST_MONGODB_URL", "mongodb://tests.test/")
     assert Settings(_env_file=None).MONGODB_URL == LOCAL_MONGODB
     monkeypatch.setenv(name, "mongodb://atlas.test/")
     assert Settings(_env_file=None).MONGODB_URL == "mongodb://atlas.test/"
