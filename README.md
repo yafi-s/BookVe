@@ -181,15 +181,13 @@ The LLM adapters are tested against faked HTTP responses only, never a live prov
 ## Project Structure
 ```
 bookve/
-|-- api/       # Entry point for Vercel
 |-- backend/   # FastAPI app, recommender, seed catalogue, training, tests, evals, benchmarks
-|-- deploy/    # What Vercel runs to build
 |-- docker/    # Images used by docker-compose.yml
 `-- frontend/  # React app, unit tests, end-to-end and accessibility tests
 ```
 
 ## Deploying to Vercel
-The whole app runs as one Vercel project: the built frontend, and the API as a Python function (`vercel.json`, `api/index.py`). It fits the free plan, with a free MongoDB Atlas cluster.
+The whole app runs as one Vercel project with two [services](https://vercel.com/docs/services), set up in `vercel.json`: `backend` answers `/api/*` and `/health`, and `frontend` serves everything else. Neither calls the other on the server; the browser calls `/api` on the same address. It fits the free plan, with a free MongoDB Atlas cluster.
 
 1. Import the repository at [vercel.com/new](https://vercel.com/new). Leave every setting as it is; `vercel.json` has them. The API has no database yet, so it does not answer until step 3.
 2. In the project, open **Storage**, add **MongoDB Atlas** with the free plan, in **N. Virginia (us-east-1)** next to the function, and connect it to the project. That sets `MONGODB_URI`.

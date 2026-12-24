@@ -1,5 +1,4 @@
 """What running in public, and on Vercel, adds: limits, start-up that finishes first, and the files Vercel reads."""
-import importlib.util
 import json
 import uuid
 from pathlib import Path
@@ -78,15 +77,22 @@ def test_the_name_atlas_gives_the_address_is_understood(monkeypatch):
     assert Settings(_env_file=None).MONGODB_URL == "mongodb://atlas.test/"
 
 
-def test_vercel_installs_what_the_app_needs():
-    # Its builder does not follow "-r other.txt", so the list is there twice.
-    assert (ROOT / "api/requirements.txt").read_text() == (ROOT / "backend/requirements-core.txt").read_text()
+def test_vercel_installs_the_app_without_the_text_model():
+    # Its builder takes the packages from pyproject.toml if there is one, and does not follow "-r other.txt".
+    backend = ROOT / "backend"
+    assert not (backend / "pyproject.toml").exists()
+    lines = (backend / "requirements.txt").read_text().splitlines()
+    assert not [line for line in lines if line.startswith(("-", "onnxruntime", "tokenizers"))]
+    assert "-r requirements.txt" in (backend / "requirements-text-model.txt").read_text()
 
 
-def test_vercel_runs_the_same_app():
+def test_vercel_makes_only_the_two_services_public():
     config = json.loads((ROOT / "vercel.json").read_text())
-    assert list(config["functions"]) == ["api/index.py"]
-    spec = importlib.util.spec_from_file_location("vercel_entry", ROOT / "api/index.py")
-    entry = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(entry)
-    assert entry.app is main.app
+    assert {name: service["root"] for name, service in config["services"].items()} == {
+        "backend": "backend",
+        "frontend": "frontend",
+    }
+    assert config["services"]["backend"]["entrypoint"] == "app.main:app" and main.app
+    routes = [(rule["source"], rule["destination"]["service"]) for rule in config["rewrites"]]
+    assert routes == [("/api/(.*)", "backend"), ("/health", "backend"), ("/(.*)", "frontend")]
+    assert settings.API_V1_STR.startswith("/api/")

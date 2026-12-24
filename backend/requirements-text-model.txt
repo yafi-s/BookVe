@@ -1,0 +1,5 @@
+-r requirements.txt
+# The text model for titles the learned recommender does not know. Without it they are compared by words.
+# Vercel installs requirements.txt alone: with these the function would be too large to start quickly.
+onnxruntime==1.32.0
+tokenizers==0.21.4

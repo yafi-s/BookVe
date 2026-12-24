@@ -1,8 +1,8 @@
 FROM python:3.12-slim
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 MODEL_DIR=/app/models
-COPY requirements.txt requirements-core.txt requirements-anthropic.txt ./
-RUN pip install --no-cache-dir -r requirements.txt -r requirements-anthropic.txt
+COPY requirements.txt requirements-text-model.txt requirements-anthropic.txt ./
+RUN pip install --no-cache-dir -r requirements-text-model.txt -r requirements-anthropic.txt
 COPY app ./app
 # Bake the model in, checked against its pinned SHA-256, so containers start offline.
 RUN python -m app.recommender.embedder

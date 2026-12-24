@@ -1,4 +1,4 @@
--r ../requirements.txt
+-r ../requirements-text-model.txt
 torch==2.5.1
 xgboost==3.5.0
 pandas==3.1.2
