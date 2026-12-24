@@ -39,25 +39,8 @@ def google_volume(
     return {"id": volume_id, "volumeInfo": info}
 
 
-def anilist_novel(novel_id: int, title: str, author: str = "Mangaka", chapters: int = 100) -> Dict[str, Any]:
-    return {
-        "id": novel_id,
-        "title": {"english": title, "romaji": None, "native": None},
-        "coverImage": {"large": f"https://covers.test/anilist_{novel_id}.jpg"},
-        "description": "A light novel.",
-        "chapters": chapters,
-        "volumes": None,
-        "status": "FINISHED",
-        "startDate": {"year": 2015, "month": 4, "day": 1},
-        "staff": {"edges": [{"role": "Story", "node": {"name": {"full": author}}}]},
-        "genres": ["Fantasy"],
-        "averageScore": 81,
-        "countryOfOrigin": "JP",
-    }
-
-
 class FakeUpstream:
-    """Google Books, AniList and the LLM providers.
+    """Google Books and the LLM providers.
 
     A reply is a payload, an Exception to raise, an int status, or a callable given the query.
     """
@@ -66,7 +49,6 @@ class FakeUpstream:
         self.calls: List[Dict[str, Any]] = []
         self.delay = 0.0
         self.google: Any = []
-        self.anilist: Any = []
         self.llm: Any = 503
 
     def count(self, *kinds: str) -> int:
@@ -81,9 +63,6 @@ class FakeUpstream:
             by_id = path.removeprefix("/books/v1/volumes").strip("/")
             query: Any = by_id or request.url.params["q"]
             wrap = (lambda v: v[0]) if by_id else (lambda v: {"items": v} if v else {"totalItems": 0})
-        elif host == "graphql.anilist.co":
-            kind, reply, query = "anilist", self.anilist, body["variables"]["search"]
-            wrap = lambda v: {"data": {"Page": {"media": v}}}  # noqa: E731
         elif host == "api.openai.com":
             kind, reply, query = "openai", self.llm, body["messages"][-1]["content"]
             wrap = lambda v: {"choices": [{"message": {"content": v}}]}  # noqa: E731

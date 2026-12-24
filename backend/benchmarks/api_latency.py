@@ -5,7 +5,7 @@
 
 In-process requests against a real local MongoDB, one at a time. Google Books and AniList
 are faked with a fixed delay and no LLM key is set. This measures the application and its
-queries, not a deployment.
+queries, not a deployment. AniList is still faked because v1, the baseline, searched it.
 """
 from __future__ import annotations
 

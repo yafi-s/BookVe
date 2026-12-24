@@ -15,7 +15,7 @@ from pymongo.errors import DuplicateKeyError
 
 from app.config import settings
 from app.core import metadata
-from app.core.external_apis import GoogleBooksAPI, anilist_api
+from app.core.external_apis import GoogleBooksAPI
 from app.db.mongodb import ENRICHMENT_TTL
 from app.recommender.learned.engine import engine
 from app.recommender.ranking import STATUS_WEIGHT
@@ -47,17 +47,6 @@ async def _google(db, key: str, query: str, kind: str) -> List[Dict[str, Any]]:
     return [book for item in found.get("items", []) if (book := GoogleBooksAPI.parse_book_data(item))]
 
 
-async def _anilist(db, query: str) -> List[Dict[str, Any]]:
-    key = f"anilist:{query.lower()}"
-    if not await _first_time(db, key):
-        return []
-    found = await anilist_api.search_light_novels(query, limit=10)
-    if found is None:
-        await _retry_soon(db, key)
-        return []
-    return [book for item in found if (book := anilist_api.parse_novel_data(item))]
-
-
 async def enrich(db, shelf: List[Dict[str, Any]], shown: List[Dict[str, Any]]) -> None:
     if not settings.RECOMMENDER_ENABLE_EXTERNAL_ENRICHMENT or not shelf:
         return
@@ -78,8 +67,6 @@ async def _more_like(db, shelf: List[Dict[str, Any]]) -> None:
 
     tasks = [_google(db, f"google:author:{name.lower()}", name, "author") for name, _ in authors.most_common(2)]
     tasks += [_google(db, f"google:subject:{name.lower()}", name, "subject") for name, _ in genres.most_common(2)]
-    if any(book.get("is_webnovel") for book in shelf):
-        tasks += [_anilist(db, name) for name, _ in genres.most_common(2)]
     batches = await asyncio.gather(*tasks)
     # Without a description or page count a book can neither be ranked nor tracked properly.
     useful = {b["isbn"]: b for batch in batches for b in batch if b.get("description") and b.get("total_pages")}

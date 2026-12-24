@@ -1,0 +1,73 @@
+{
+ "label": "google only",
+ "upstream_ms": 100,
+ "catalogue": 1200,
+ "cpus": 4,
+ "machine": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+ "python": "3.12.3",
+ "rows": [
+  {
+   "path": "/api/v1/dashboard/",
+   "library": 10,
+   "requests": 50,
+   "mongo_reads": 2,
+   "upstream_calls": 0,
+   "p50_ms": 1.9,
+   "p95_ms": 2.3
+  },
+  {
+   "path": "/api/v1/dashboard/",
+   "library": 50,
+   "requests": 50,
+   "mongo_reads": 2,
+   "upstream_calls": 0,
+   "p50_ms": 2.3,
+   "p95_ms": 2.6
+  },
+  {
+   "path": "/api/v1/dashboard/",
+   "library": 200,
+   "requests": 50,
+   "mongo_reads": 4,
+   "upstream_calls": 0,
+   "p50_ms": 5.4,
+   "p95_ms": 6.1
+  },
+  {
+   "path": "/api/v1/recommendations/",
+   "library": 10,
+   "requests": 50,
+   "mongo_reads": 6,
+   "upstream_calls": 0,
+   "p50_ms": 34.6,
+   "p95_ms": 50.2
+  },
+  {
+   "path": "/api/v1/recommendations/",
+   "library": 50,
+   "requests": 50,
+   "mongo_reads": 7,
+   "upstream_calls": 0,
+   "p50_ms": 39.2,
+   "p95_ms": 62.8
+  },
+  {
+   "path": "/api/v1/recommendations/",
+   "library": 200,
+   "requests": 50,
+   "mongo_reads": 9,
+   "upstream_calls": 0,
+   "p50_ms": 67.8,
+   "p95_ms": 83.7
+  },
+  {
+   "path": "/api/v1/books/search",
+   "library": 10,
+   "requests": 50,
+   "mongo_reads": 1,
+   "upstream_calls": 1,
+   "p50_ms": 104.9,
+   "p95_ms": 106.4
+  }
+ ]
+}

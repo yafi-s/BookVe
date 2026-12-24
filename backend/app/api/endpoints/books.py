@@ -11,8 +11,8 @@ from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
 from app.api.deps import get_current_user_id
-from app.core.external_apis import GoogleBooksAPI, anilist_api
-from app.core.metadata import is_fresh, search_result, store, summary
+from app.core.external_apis import GoogleBooksAPI
+from app.core.metadata import NOT_OFFERED, is_fresh, search_result, store, summary
 from app.db.mongodb import get_database
 from app.recommender.text import work_key
 from app.schemas.book import (
@@ -43,18 +43,13 @@ async def _cached(db, query: str, limit: int) -> List[Dict[str, Any]]:
     # The query is text, not a pattern. Books one reader typed in by hand stay out of everyone's search.
     pattern = {"$regex": re.escape(query), "$options": "i"}
     return await db.global_book_metadata.find(
-        {"$or": [{"title": pattern}, {"author": pattern}, {"aliases": pattern}], "source": {"$ne": "manual"}}
+        {"$or": [{"title": pattern}, {"author": pattern}, {"aliases": pattern}], "source": {"$nin": NOT_OFFERED}}
     ).limit(limit).to_list(length=limit)
 
 
 async def _google(query: str, kind: str) -> List[Dict[str, Any]]:
     found = await GoogleBooksAPI.search_book(query, kind)
     return [book for item in (found or {}).get("items", []) if (book := GoogleBooksAPI.parse_book_data(item))]
-
-
-async def _anilist(query: str, limit: int) -> List[Dict[str, Any]]:
-    found = await anilist_api.search_light_novels(query, limit=limit)
-    return [book for item in found or [] if (book := anilist_api.parse_novel_data(item))]
 
 
 async def _nothing() -> List[Dict[str, Any]]:
@@ -82,10 +77,8 @@ async def predictive_search(
     """Ranked suggestions for a search box."""
     db = get_database()
     query = q.strip()
-    cached, google, anilist = await asyncio.gather(
-        _cached(db, query, 40), _google(query, "all"), _anilist(query, limit)
-    )
-    await store(db, [*google, *(book for book in anilist if book.get("total_pages"))])
+    cached, google = await asyncio.gather(_cached(db, query, 40), _google(query, "all"))
+    await store(db, google)
     needle = query.lower()
 
     def score(book: Dict[str, Any]) -> float:
@@ -100,24 +93,23 @@ async def predictive_search(
             + 0.1 * (book["source"] == "google")
         )
 
-    return sorted(_merge(cached, [*google, *anilist]), key=score, reverse=True)[:limit]
+    return sorted(_merge(cached, google), key=score, reverse=True)[:limit]
 
 
 @router.get("/search", response_model=List[BookSearchResult])
 async def search_books(
     q: str = Query(..., min_length=1, max_length=200, description="Search query"),
     search_type: str = Query("all", description="Search type: all, isbn, title, author"),
-    include_webnovels: bool = Query(True, description="Include webnovels in search"),
-    source: str = Query("all", description="Source: all, cache, google, anilist"),
+    include_webnovels: bool = Query(True, description="Include manga, manhwa and light novels"),
+    source: str = Query("all", description="Source: all, cache, google"),
 ):
-    """Search the local catalogue, Google Books and AniList together."""
+    """Search the local catalogue and Google Books together."""
     db = get_database()
-    cached, google, anilist = await asyncio.gather(
+    cached, google = await asyncio.gather(
         _cached(db, q.strip(), 60) if source in ("all", "cache") else _nothing(),
         _google(q, search_type) if source in ("all", "google") else _nothing(),
-        _anilist(q, 20) if source in ("all", "anilist") and include_webnovels else _nothing(),
     )
-    live = [book for book in [*google, *anilist] if book.get("total_pages")]
+    live = [book for book in google if book.get("total_pages")]
     await store(db, live)
     cached = [
         book
@@ -132,11 +124,8 @@ async def search_books(
 # --- shelf --------------------------------------------------------------------
 
 
-async def _fetch(book_id: str, title: Optional[str]) -> Optional[Dict[str, Any]]:
+async def _fetch(book_id: str) -> Optional[Dict[str, Any]]:
     """Look one book up at its source. Returns it only if it really is the book asked for."""
-    if book_id.startswith("anilist_"):
-        found = await _anilist(title, 10) if title else []
-        return next((book for book in found if book["isbn"] == book_id), None)
     if book_id.startswith("google_"):
         volume = await GoogleBooksAPI.get_volume(book_id.removeprefix("google_"))
         book = GoogleBooksAPI.parse_book_data(volume) if volume else None
@@ -178,7 +167,7 @@ async def add_book(book_data: BookAdd, user_id: str = Depends(get_current_user_i
     if book_data.isbn:
         book = await db.global_book_metadata.find_one({"_id": book_data.isbn, "source": {"$ne": "manual"}})
         if not book or not is_fresh(book):
-            fetched = await _fetch(book_data.isbn, book_data.title or (book or {}).get("title"))
+            fetched = await _fetch(book_data.isbn)
             if fetched:
                 await store(db, [fetched])
                 book = await db.global_book_metadata.find_one({"_id": book_data.isbn})

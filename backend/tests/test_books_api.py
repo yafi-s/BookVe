@@ -5,7 +5,7 @@ import httpx
 import pytest
 
 from app.config import settings
-from tests.fakes import anilist_novel, google_volume
+from tests.fakes import google_volume
 
 BOOKS = "/api/v1/books"
 OUTAGES = [503, httpx.ReadTimeout("slow"), httpx.ConnectError("down")]
@@ -156,14 +156,6 @@ async def test_adding_without_an_isbn_works_by_hand_and_is_404_otherwise(client,
     assert typed.status_code == 200
 
 
-@pytest.mark.parametrize("bad_id", ["anilist_abc", "anilist_1"])
-async def test_anilist_add_returns_the_book_asked_for_or_404(client, upstream, session, bad_id):
-    """A title search used to be trusted blindly, shelving whichever book came first."""
-    upstream.anilist = [anilist_novel(999, "Something Else")]
-    response = await client.post(f"{BOOKS}/", json={"isbn": bad_id, "title": "Wanted"}, headers=session)
-    assert response.status_code == 404
-
-
 async def test_isbn_lookup_rejects_a_different_book(client, upstream, session):
     upstream.google = [google_volume("999", "Something Else")]
     assert (await client.post(f"{BOOKS}/", json={"isbn": "111"}, headers=session)).status_code == 404
@@ -225,25 +217,32 @@ async def test_notes_per_book_are_capped(client, session, seed_book, own, monkey
 
 @pytest.mark.parametrize("failure", OUTAGES)
 @pytest.mark.parametrize("path", ["search", "search/predictive"])
-async def test_search_works_from_the_catalogue_when_both_sources_fail(client, upstream, seed_book, path, failure):
+async def test_search_works_from_the_catalogue_when_google_fails(client, upstream, seed_book, path, failure):
     await seed_book("111", "Dune")
-    upstream.google = upstream.anilist = failure
+    upstream.google = failure
     assert await titles(client, path, q="dune") == ["Dune"]
 
 
-async def test_search_merges_sources_and_drops_zero_page_books(client, upstream):
+async def test_search_merges_sources_and_drops_zero_page_books(client, upstream, seed_book):
+    await seed_book("mal_7", "Dune LN", source="library", is_webnovel=True, kind="light novel")
     upstream.google = [google_volume("111", "Dune"), google_volume("222", "Dune Notes", pages=0)]
-    upstream.anilist = [anilist_novel(7, "Dune LN")]
-    assert await titles(client, "search", q="dune") == ["Dune", "Dune LN"]
-    assert await titles(client, "search", q="dune", include_webnovels=False) == ["Dune"]
+    assert await titles(client, "search", q="dune") == ["Dune LN", "Dune"]
+    assert "Dune LN" not in await titles(client, "search", q="dune", include_webnovels=False)
 
 
-async def test_search_queries_its_sources_concurrently(client, upstream):
-    upstream.delay = 0.3
-    started = asyncio.get_running_loop().time()
-    await titles(client, "search", q="dune")
-    assert upstream.count("google", "anilist") == 2
-    assert asyncio.get_running_loop().time() - started < 0.55
+@pytest.mark.parametrize("path", ["search", "search/predictive"])
+async def test_search_asks_google_and_nobody_else(client, upstream, path):
+    await titles(client, path, q="dune")
+    assert [call["kind"] for call in upstream.calls] == ["google"]
+
+
+async def test_titles_cached_from_anilist_are_kept_but_not_offered(client, upstream, seed_book, own, session):
+    await seed_book("anilist_7", "Dune LN", source="anilist", is_webnovel=True, categories=["Fantasy"])
+    await own(session, "anilist_7")
+    for path in ("search", "search/predictive"):
+        assert await titles(client, path, q="dune") == []
+    shelf = (await client.get("/api/v1/dashboard/", headers=session)).json()["books"]
+    assert [entry["book_metadata"]["title"] for entry in shelf] == ["Dune LN"]
 
 
 async def test_live_edition_replaces_the_coverless_starter_entry(client, upstream, seed_book):

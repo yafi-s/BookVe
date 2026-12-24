@@ -2,7 +2,7 @@
 
 BookVe is a full-stack web app for tracking what you read, books and manga alike, without an account. It learns from your shelf and suggests what to read next, always with a reason: *"45% of readers who loved Dune loved this too."*
 
-**It needs no API key.** The recommender was trained on the ratings of 46,000 public Goodreads readers and runs inside the app: 9,200 books and 11,300 manga, manhwa, manhua and light novels, about 60 ms per request on a CPU, with every outside service down. Google Books and AniList add more titles to search when reachable. An LLM is optional and can only reorder the result.
+**It needs no API key.** The recommender was trained on the ratings of 46,000 public Goodreads readers and runs inside the app: 9,200 books and 11,300 manga, manhwa, manhua and light novels, about 60 ms per request on a CPU, with every outside service down. Google Books adds more titles to search when reachable. An LLM is optional and can only reorder the result.
 
 **[Try it in the browser](https://yafi-s.github.io/BookVe/)**. That demo has about 500 titles and no server. For the full app:
 
@@ -62,7 +62,7 @@ FastAPI (Python)
   |-- MongoDB (user_books, global_book_metadata, book_vectors)
   |-- Learned recommender (numpy; trained files in the repo)
   |-- Content recommender for unknown titles (onnxruntime, TF-IDF)
-  `-- Optional: Google Books, AniList, one LLM provider
+  `-- Optional: Google Books, one LLM provider
 ```
 
 ## Backend (FastAPI)
@@ -85,7 +85,7 @@ FastAPI (Python)
   - One embedding per book, keyed by the model and the book's text, so a text is embedded once.
 
 ## Search and Metadata Caching
-- `GET /api/v1/books/search` queries the local catalogue, Google Books and AniList at the same time and merges them. If a source fails, the rest still answer.
+- `GET /api/v1/books/search` queries the local catalogue and Google Books at the same time and merges them. If Google fails, the catalogue still answers.
 - `GET /api/v1/books/search/predictive` does the same and ranks the result for a search box.
 - Results are normalized and cached into `global_book_metadata` with a TTL. The cache is a fallback and a source of candidates; it does not skip the live search.
 - Adding a book (`POST /api/v1/books`) reuses cached metadata when fresh, otherwise it refreshes from the source. If the source is down, the old copy is kept.
@@ -116,7 +116,7 @@ A new release or a book typed in by hand has no readers in the data. It is compa
 `engine` in the response says what ran: `learned`, `local` (no shelf title is in the library), `lexical` (no embedding model either) or `llm`. After the response is sent, a background task looks up more books by the reader's top authors and genres, and missing covers, for next time.
 
 ### What it costs per request
-Median of three runs of 50 requests, one at a time, in process against a local MongoDB with 1,200 cached books, no LLM key, and Google Books and AniList faked with a 100 ms delay. This is not a deployment.
+Median of three runs of 50 requests, one at a time, in process against a local MongoDB with 1,200 cached books, no LLM key, and Google Books (for v1, AniList too) faked with a 100 ms delay. This is not a deployment.
 
 | endpoint | books on shelf | Mongo reads, v1 → now | p50 ms, v1 → now | p95 ms, v1 → now |
 |---|---|---|---|---|
@@ -126,7 +126,7 @@ Median of three runs of 50 requests, one at a time, in process against a local M
 | recommendations | 10 | 23 → 6 | 59 → 48 | 146 → 63 |
 | recommendations | 50 | 103 → 7 | 135 → 63 | 220 → 95 |
 | recommendations | 200 | 404 → 9 | 406 → 91 | 492 → 122 |
-| search | any | 2 → 1 | 247 → 107 | 253 → 107 |
+| search | any | 2 → 1 | 247 → 105 | 253 → 105 |
 
 Those recommendations are the content engine's. The learned one, with all 20,000 titles loaded and shelves of random well-known titles (the slowest case, up to six tastes each):
 
@@ -136,7 +136,7 @@ Those recommendations are the content engine's. The learned one, with all 20,000
 | 50 | 4 | 58 | 76 |
 | 200 | 6 | 62 | 97 |
 
-v1 is commit `caf3b48` with its own pinned dependencies and no key, so its times leave out any LLM call. Search is faster because its two sources are now queried together. With a small shelf, recommendations cost about the same as v1; they now slow down far less as the shelf grows.
+v1 is commit `caf3b48` with its own pinned dependencies and no key, so its times leave out any LLM call. Search is faster because v1 asked Google Books and then AniList, and this version asks Google Books only. With a small shelf, recommendations cost about the same as v1; they now slow down far less as the shelf grows.
 
 Reproduce from `backend/` with `python benchmarks/api_latency.py` (`--learned` for the second table); raw output is in `backend/benchmarks/results`.
 
