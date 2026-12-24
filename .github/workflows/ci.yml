@@ -55,3 +55,27 @@ jobs:
           curl -sf http://localhost:3000/ > /dev/null
       - if: failure()
         run: docker compose logs
+
+  # The browser-only demo at https://yafi-s.github.io/BookVe/. The branch holds one commit: it is generated.
+  site:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: frontend
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    concurrency: {group: site, cancel-in-progress: true}
+    defaults: {run: {working-directory: frontend}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json}
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build:demo -- --outDir "$RUNNER_TEMP/site" --emptyOutDir
+      - name: Publish to the gh-pages branch
+        working-directory: ${{ runner.temp }}/site
+        env: {TOKEN: "${{ github.token }}"}
+        run: |
+          touch .nojekyll
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Site built from $GITHUB_SHA"
+          git push -q --force "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" gh-pages

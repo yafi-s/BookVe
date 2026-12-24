@@ -15,7 +15,7 @@ npm ci
 npm run dev:demo     # no backend: catalog file + localStorage
 npm run dev          # uses VITE_API_URL, default http://localhost:8000
 npm run build        # dist/
-npm run build:demo -- --outDir dist-demo   # static files for any host
+npm run build:demo -- --outDir dist-demo   # static files for any host; CI publishes them to yafi-s.github.io/BookVe
 npm run typecheck && npm run lint && npm test
 npm run test:e2e     # Playwright + axe, both themes, 360/820/1440 px
 ```

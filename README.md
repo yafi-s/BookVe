@@ -4,6 +4,8 @@ BookVe is a full-stack web app for tracking what you read, books and manga alike
 
 **It needs no API key.** The recommender was trained on the ratings of 46,000 public Goodreads readers and runs inside the app: 9,200 books and 11,300 manga, manhwa, manhua and light novels, about 60 ms per request on a CPU, with every outside service down. Google Books and AniList add more titles to search when reachable. An LLM is optional and can only reorder the result.
 
+**[Try it in the browser](https://yafi-s.github.io/BookVe/)**. That demo has about 500 titles and no server. For the full app:
+
 ```
 docker compose up --build      # then open http://localhost:3000
 ```
