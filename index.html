@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Keep track of what you read and get suggestions explained by the books on your own shelf. No account." />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <title>BookVe</title>
+    <script>
+      // Set before first paint so a saved theme does not flash.
+      try {
+        var t = localStorage.getItem('bookve_theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <script type="module" crossorigin src="./assets/index--5IgpEe-.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BOFXXdvG.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>BookVe needs JavaScript to show your shelf.</noscript>
+  </body>
+</html>
