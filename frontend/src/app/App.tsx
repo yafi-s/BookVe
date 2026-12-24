@@ -77,7 +77,18 @@ function Layout() {
           </Switch>
         )}
       </main>
-      {client.mode === 'demo' && <footer className="page foot muted">This is a demo. Your shelf is saved in this browser only.</footer>}
+      {client.mode === 'demo' && (
+        <footer className="page foot muted">
+          <p>
+            This is a demo with about 500 titles. Your shelf is saved in this browser only. The full app is on{' '}
+            <a href="https://github.com/yafi-s/BookVe">GitHub</a>.
+          </p>
+          <p>
+            Book suggestions are derived from <a href="https://github.com/zygmuntz/goodbooks-10k">goodbooks-10k</a>, under{' '}
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Covers come from <a href="https://openlibrary.org/">Open Library</a>.
+          </p>
+        </footer>
+      )}
       <Toast />
     </>
   );
