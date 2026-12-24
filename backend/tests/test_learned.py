@@ -1,4 +1,5 @@
 """The learned recommender: the shipped files, the matching of titles, and the picks for real shelves."""
+import httpx
 import numpy as np
 import pytest
 
@@ -211,6 +212,12 @@ async def test_series_are_searchable_and_counted_in_chapters(client, session, li
     assert (titan["kind"], titan["total_pages"]) == ("manga", titan["chapters"])
     added = await client.post("/api/v1/books/", headers=session, json={"isbn": titan["isbn"]})
     assert added.json()["book_metadata"]["kind"] == "manga"
+
+
+async def test_light_novels_are_found_with_every_source_down(client, upstream, library):
+    upstream.google = httpx.ConnectError("down")
+    found = (await client.get("/api/v1/books/search?q=Spice and Wolf")).json()
+    assert any(book["kind"] == "light novel" for book in found)
 
 
 async def test_library_is_stored_once(db):

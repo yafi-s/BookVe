@@ -121,6 +121,6 @@ because its picks have something to do with the shelf, and `TOPIC_WEIGHT` was se
 `books.npz`, `series.npz` and `library.json.gz` are derived from goodbooks-10k and are therefore CC BY-SA 4.0, not MIT.
 
 AniList's API would have been the obvious source for manga. Its terms forbid collecting its data in bulk and using it in
-list or tracker services, so nothing here comes from it.
+list or tracker services, so nothing here comes from it, and the app does not search it.
 
 Titles with sexually explicit labels, shelves or synopses are left out of the library.

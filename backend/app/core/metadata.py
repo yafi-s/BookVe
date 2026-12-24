@@ -9,6 +9,9 @@ from pymongo import UpdateOne
 
 from app.config import settings
 
+# Never offered to anyone: what one reader typed in by hand, and what earlier versions cached from
+# AniList, whose terms rule out reading trackers. Both stay on the shelves they are already on.
+NOT_OFFERED = ["manual", "anilist"]
 FIELDS = (
     "title", "author", "total_pages", "cover_image_url", "description", "published_date", "publisher",
     "categories", "is_webnovel", "rating", "status", "source",

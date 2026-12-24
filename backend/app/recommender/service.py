@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Literal, Optional, Tuple
 import numpy as np
 
 from app.config import settings
-from app.core.metadata import published_year
+from app.core.metadata import NOT_OFFERED, published_year
 from app.recommender import lexical, ranking
 from app.recommender.embedder import embedder
 from app.recommender.learned.engine import engine
@@ -172,7 +172,7 @@ async def _load_candidates(db, shelf: List[Dict[str, Any]]) -> List[Dict[str, An
     authors = sorted({book["author"] for book in shelf if book.get("author")})
     categories = sorted({c for book in shelf for c in book.get("categories") or []})
     # The library is ranked by the learned models; its entries have no description to compare.
-    visible = {"source": {"$nin": ["manual", "library"]}}
+    visible = {"source": {"$nin": [*NOT_OFFERED, "library"]}}
     related = await db.global_book_metadata.find(
         {
             "$or": [{"author": {"$in": authors}}, {"categories": {"$in": categories}}],

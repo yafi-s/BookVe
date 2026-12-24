@@ -42,7 +42,7 @@ async def shelf(db, session, own, embedder, request):
 
 
 async def test_works_with_no_key_and_every_upstream_down(client, upstream, shelf):
-    upstream.google = upstream.anilist = httpx.ConnectError("down")
+    upstream.google = httpx.ConnectError("down")
     body = await recommend(client, shelf)
     assert body["engine"] == "local"
     assert len(body["recommendations"]) == 6

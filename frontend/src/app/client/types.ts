@@ -5,7 +5,7 @@ export type Kind = 'book' | 'manga' | 'manhwa' | 'manhua' | 'light novel';
 export type Medium = 'all' | 'books' | 'comics';
 
 export interface Book {
-  /** ISBN, or a provider ID such as `anilist_123`. The backend calls this `isbn`. */
+  /** ISBN, or a provider ID such as `google_abc` or `mal_123`. The backend calls this `isbn`. */
   id: string;
   title: string;
   author: string;

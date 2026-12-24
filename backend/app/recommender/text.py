@@ -53,7 +53,7 @@ def themes_of(book: Dict[str, Any]) -> List[str]:
 
 
 def plain_text(description: str) -> str:
-    """The first 600 characters without markup (Google and AniList send HTML)."""
+    """The first 600 characters without markup (Google sends HTML)."""
     return " ".join(html.unescape(_TAGS.sub(" ", description)).split())[:600]
 
 
