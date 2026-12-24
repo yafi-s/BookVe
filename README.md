@@ -4,7 +4,7 @@ BookVe is a full-stack web app for tracking what you read, books and manga alike
 
 **It needs no API key.** The recommender was trained on the ratings of 46,000 public Goodreads readers and runs inside the app: 9,200 books and 11,300 manga, manhwa, manhua and light novels, about 60 ms per request on a CPU, with every outside service down. Google Books adds more titles to search when reachable. An LLM is optional and can only reorder the result.
 
-**[Try it in the browser](https://yafi-s.github.io/BookVe/)**. That demo has about 500 titles and no server. For the full app:
+**[Try it live](https://bookve-omega.vercel.app)**: the full app, on Vercel and MongoDB Atlas. There is also a [demo without a server](https://yafi-s.github.io/BookVe/), with about 500 titles. To run it yourself:
 
 ```
 docker compose up --build      # then open http://localhost:3000
@@ -192,9 +192,9 @@ The whole app runs as one Vercel project with two [services](https://vercel.com/
 1. Import the repository at [vercel.com/new](https://vercel.com/new). Leave every setting as it is; `vercel.json` has them. The API has no database yet, so it does not answer until step 3.
 2. In the project, open **Storage**, add **MongoDB Atlas** with the free plan, in **N. Virginia (us-east-1)** next to the function, and connect it to the project. That sets `MONGODB_URI`.
 3. Redeploy. The build stores the library's 20,000 titles, once.
-4. Optional: add `GOOGLE_BOOKS_API_KEY` under **Settings, Environment Variables**. Without a key, search shares Google's anonymous quota with others on Vercel.
+4. Add a free `GOOGLE_BOOKS_API_KEY` under **Settings, Environment Variables**, and redeploy. Without a key Google counts everyone's anonymous searches together, and that daily quota is usually used up, so search finds only the library's own titles.
 
-`/health` should then say `"engine": "learned"`. The text model is left out there to keep the function small, so a title the library does not know is compared by words alone.
+`/health` should then say `"engine": "learned"`; if the database is the problem, it says what to do. The text model is left out there to keep the function small, so a title the library does not know is compared by words alone.
 
 ## Scope
 Each address may make 240 requests a minute, 60 of them searches (`RATE_LIMIT_PER_MINUTE`, `RATE_LIMIT_SEARCH_PER_MINUTE`), counted per running process. A shelf holds up to 2,000 books. There are no accounts: a session ID is all that protects a shelf.
