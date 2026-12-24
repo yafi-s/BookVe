@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.endpoints import books, dashboard, recommendations, session
 from app.config import settings
 from app.core.http import close_client
+from app.core.limits import rate_limit
 from app.db.mongodb import close_mongo_connection, connect_to_mongo, get_database
 from app.recommender.embedder import embedder
 from app.recommender.learned.engine import engine
@@ -44,6 +45,8 @@ async def lifespan(app: FastAPI):
     if added:
         logger.info("Loaded %d books into the starter catalogue", added)
     warming = asyncio.create_task(warm_up(get_database()))
+    if settings.SERVERLESS:
+        await warming  # a paused instance would not get on with it; `python -m app.seed` has done the slow part
     yield
     warming.cancel()
     await asyncio.gather(warming, return_exceptions=True)
@@ -53,6 +56,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title=settings.APP_NAME, version=settings.APP_VERSION, lifespan=lifespan)
 
+app.middleware("http")(rate_limit)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.BACKEND_CORS_ORIGINS.split(","),

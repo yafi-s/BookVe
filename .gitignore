@@ -89,3 +89,6 @@ backend/models/
 
 # Downloads and intermediate files of the training scripts
 backend/training/work/
+
+# Vercel
+.vercel/

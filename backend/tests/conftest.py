@@ -9,6 +9,7 @@ from pymongo import MongoClient
 
 from app.config import settings
 from app.core.http import close_client
+from app.core.limits import limiter
 from app.db import mongodb as mongo_module
 from app.main import app
 from app.recommender import llm, service, vectors
@@ -37,6 +38,7 @@ def offline(monkeypatch):
         return real(host, *args, **kwargs)
 
     monkeypatch.setattr(socket, "getaddrinfo", guard)
+    limiter.clear()  # every test calls from the same address
     monkeypatch.setattr(settings, "LLM_PROVIDER", "none")
     monkeypatch.setattr(settings, "GOOGLE_BOOKS_API_KEY", None)
 
