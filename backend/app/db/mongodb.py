@@ -19,16 +19,21 @@ mongodb = MongoDB()
 
 
 async def connect_to_mongo(db_url: str, db_name: str) -> None:
-    mongodb.client = AsyncIOMotorClient(db_url, serverSelectionTimeoutMS=10_000)
+    mongodb.client = AsyncIOMotorClient(db_url, serverSelectionTimeoutMS=8_000)
     mongodb.database = mongodb.client[db_name]
-    await mongodb.client.server_info()
-    await create_indexes()
+    try:
+        await mongodb.client.server_info()
+        await create_indexes()
+    except Exception:
+        await close_mongo_connection()
+        raise
     logger.info("Connected to MongoDB")
 
 
 async def close_mongo_connection() -> None:
     if mongodb.client:
         mongodb.client.close()
+    mongodb.client = mongodb.database = None
 
 
 async def create_indexes() -> None:

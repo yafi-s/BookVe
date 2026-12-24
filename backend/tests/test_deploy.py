@@ -1,13 +1,17 @@
 """What running in public, and on Vercel, adds: limits, start-up that finishes first, and the files Vercel reads."""
 import json
+import os
 import uuid
 from pathlib import Path
 
+import httpx
 import pytest
+from pymongo.errors import OperationFailure, ServerSelectionTimeoutError
 
 from app import main
-from app.config import Settings, settings
+from app.config import LOCAL_MONGODB, Settings, settings
 from app.core import limits
+from app.core import startup as startup_module
 from app.db import mongodb
 from tests.conftest import MONGO_URL
 from tests.fakes import FakeEmbedder
@@ -71,10 +75,59 @@ async def test_on_vercel_everything_is_ready_before_the_first_request(mongo_avai
             await mongodb.mongodb.client.drop_database(name)
 
 
-def test_the_name_atlas_gives_the_address_is_understood(monkeypatch):
-    monkeypatch.delenv("MONGODB_URL", raising=False)
-    monkeypatch.setenv("MONGODB_URI", "mongodb://atlas.test/")
+@pytest.mark.parametrize("name", ["MONGODB_URL", "MONGODB_URI", "BOOKVE_MONGODB_URI"])
+def test_the_names_atlas_gives_the_address_are_understood(monkeypatch, name):
+    for other in [key for key in os.environ if "MONGODB_UR" in key]:
+        monkeypatch.delenv(other)
+    monkeypatch.setenv("TEST_MONGODB_URL", "mongodb://tests.test/")
+    assert Settings(_env_file=None).MONGODB_URL == LOCAL_MONGODB
+    monkeypatch.setenv(name, "mongodb://atlas.test/")
     assert Settings(_env_file=None).MONGODB_URL == "mongodb://atlas.test/"
+
+
+async def ask(path):
+    transport = httpx.ASGITransport(app=main.app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        response = await client.get(path)
+        return response.status_code, response.json()
+
+
+async def test_without_a_database_it_says_so_and_recovers(mongo_available, monkeypatch):
+    name = f"bookve_test_{uuid.uuid4().hex[:12]}"
+    fresh = startup_module.Startup()
+    monkeypatch.setattr(main, "startup", fresh)
+    monkeypatch.setattr(startup_module, "startup", fresh)
+    monkeypatch.setattr(main.embedder, "load", lambda: False)
+    monkeypatch.setattr(settings, "SERVERLESS", True)
+    monkeypatch.setattr(settings, "DATABASE_NAME", name)
+    monkeypatch.setattr(settings, "MONGODB_URL", LOCAL_MONGODB)
+    async with main.lifespan(main.app):
+        try:
+            for path in ("/health", "/api/v1/books/search?q=dune"):
+                status, body = await ask(path)
+                assert status == 503 and "MONGODB_URI is not set" in json.dumps(body)
+
+            monkeypatch.setattr(settings, "MONGODB_URL", f"{MONGO_URL}/")
+            assert (await ask("/health"))[0] == 503  # not on every request
+            monkeypatch.setattr(startup_module, "RETRY_AFTER_SEC", 0)
+            assert await ask("/health") == (200, {"status": "healthy", "engine": "learned"})
+            assert (await ask("/api/v1/books/search?q=dune&source=cache"))[0] == 200
+        finally:
+            main.engine.ready = False
+            await mongodb.mongodb.client.drop_database(name)
+
+
+@pytest.mark.parametrize(
+    "error,advice", [(ServerSelectionTimeoutError, "0.0.0.0/0"), (OperationFailure, "user and password")]
+)
+async def test_a_database_problem_is_explained_without_its_address(monkeypatch, error, advice):
+    async def fail():
+        raise error("mongodb+srv://reader:secret@cluster.test")
+
+    monkeypatch.setattr(settings, "MONGODB_URL", "mongodb+srv://reader:secret@cluster.test")
+    startup = startup_module.Startup()
+    await startup.run(fail)
+    assert advice in startup.problem and "secret" not in startup.problem and "cluster.test" not in startup.problem
 
 
 def test_vercel_installs_the_app_without_the_text_model():
