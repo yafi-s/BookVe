@@ -4,11 +4,13 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.api.endpoints import books, dashboard, recommendations, session
 from app.config import settings
 from app.core.http import close_client
 from app.core.limits import rate_limit
+from app.core.startup import require_start, startup
 from app.db.mongodb import close_mongo_connection, connect_to_mongo, get_database
 from app.recommender.embedder import embedder
 from app.recommender.learned.engine import engine
@@ -38,24 +40,37 @@ async def warm_up(db) -> None:
         logger.exception("Warm-up failed")
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
+async def connect() -> None:
     await connect_to_mongo(settings.MONGODB_URL, settings.DATABASE_NAME)
     added = await seed_database(get_database())
     if added:
         logger.info("Loaded %d books into the starter catalogue", added)
-    warming = asyncio.create_task(warm_up(get_database()))
+
+
+async def connect_and_warm_up() -> None:
+    await connect()
+    await warm_up(get_database())  # `python -m app.seed` has done the slow part
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     if settings.SERVERLESS:
-        await warming  # a paused instance would not get on with it; `python -m app.seed` has done the slow part
-    yield
-    warming.cancel()
-    await asyncio.gather(warming, return_exceptions=True)
+        # Everything before the first request: an instance is paused in between and would not get on with it.
+        await startup.run(connect_and_warm_up)
+        yield
+    else:
+        await connect()
+        warming = asyncio.create_task(warm_up(get_database()))
+        yield
+        warming.cancel()
+        await asyncio.gather(warming, return_exceptions=True)
     await close_client()
     await close_mongo_connection()
 
 
 app = FastAPI(title=settings.APP_NAME, version=settings.APP_VERSION, lifespan=lifespan)
 
+app.middleware("http")(require_start)
 app.middleware("http")(rate_limit)
 app.add_middleware(
     CORSMiddleware,
@@ -81,4 +96,6 @@ async def root():
 
 @app.get("/health")
 async def health_check():
+    if problem := await startup.retry():
+        return JSONResponse({"status": "no database", "problem": problem}, 503)
     return {"status": "healthy", "engine": engine_name()}
