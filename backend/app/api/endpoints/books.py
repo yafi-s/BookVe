@@ -11,6 +11,7 @@ from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
 from app.api.deps import get_current_user_id
+from app.config import settings
 from app.core.external_apis import GoogleBooksAPI
 from app.core.metadata import NOT_OFFERED, is_fresh, search_result, store, summary
 from app.db.mongodb import get_database
@@ -163,6 +164,8 @@ async def _add_manual(db, user_id: str, book: BookAdd) -> Dict[str, Any]:
 async def add_book(book_data: BookAdd, user_id: str = Depends(get_current_user_id)):
     """Add a book to the reader's shelf. 409 if it is already there."""
     db = get_database()
+    if await db.user_books.count_documents({"user_id": user_id}, limit=settings.MAX_SHELF) >= settings.MAX_SHELF:
+        raise HTTPException(status_code=409, detail=f"A shelf can hold at most {settings.MAX_SHELF} books")
     book = None
     if book_data.isbn:
         book = await db.global_book_metadata.find_one({"_id": book_data.isbn, "source": {"$ne": "manual"}})

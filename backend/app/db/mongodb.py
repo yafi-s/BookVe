@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from datetime import timedelta
 from typing import Optional
@@ -32,12 +33,14 @@ async def close_mongo_connection() -> None:
 
 async def create_indexes() -> None:
     db = mongodb.database
-    # Also serves lookups by user_id alone.
-    await db.user_books.create_index([("user_id", 1), ("book_ref_id", 1)], unique=True)
-    await db.global_book_metadata.create_index([("author", 1)])
-    await db.global_book_metadata.create_index([("categories", 1)])
-    await db.global_book_metadata.create_index([("last_api_update", 1)])
-    await db.enrichment_log.create_index([("at", 1)], expireAfterSeconds=int(ENRICHMENT_TTL.total_seconds()))
+    await asyncio.gather(
+        # Also serves lookups by user_id alone.
+        db.user_books.create_index([("user_id", 1), ("book_ref_id", 1)], unique=True),
+        db.global_book_metadata.create_index([("author", 1)]),
+        db.global_book_metadata.create_index([("categories", 1)]),
+        db.global_book_metadata.create_index([("last_api_update", 1)]),
+        db.enrichment_log.create_index([("at", 1)], expireAfterSeconds=int(ENRICHMENT_TTL.total_seconds())),
+    )
 
 
 def get_database() -> AsyncIOMotorDatabase:

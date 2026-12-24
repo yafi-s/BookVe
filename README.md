@@ -181,13 +181,25 @@ The LLM adapters are tested against faked HTTP responses only, never a live prov
 ## Project Structure
 ```
 bookve/
+|-- api/       # Entry point for Vercel
 |-- backend/   # FastAPI app, recommender, seed catalogue, training, tests, evals, benchmarks
+|-- deploy/    # What Vercel runs to build
 |-- docker/    # Images used by docker-compose.yml
 `-- frontend/  # React app, unit tests, end-to-end and accessibility tests
 ```
 
+## Deploying to Vercel
+The whole app runs as one Vercel project: the built frontend, and the API as a Python function (`vercel.json`, `api/index.py`). It fits the free plan, with a free MongoDB Atlas cluster.
+
+1. Import the repository at [vercel.com/new](https://vercel.com/new). Leave every setting as it is; `vercel.json` has them. The API has no database yet, so it does not answer until step 3.
+2. In the project, open **Storage**, add **MongoDB Atlas** with the free plan, in **N. Virginia (us-east-1)** next to the function, and connect it to the project. That sets `MONGODB_URI`.
+3. Redeploy. The build stores the library's 20,000 titles, once.
+4. Optional: add `GOOGLE_BOOKS_API_KEY` under **Settings, Environment Variables**. Without a key, search shares Google's anonymous quota with others on Vercel.
+
+`/health` should then say `"engine": "learned"`. The text model is left out there to keep the function small, so a title the library does not know is compared by words alone.
+
 ## Scope
-This repository covers the application and a local Docker setup. Production deployment assets are intentionally excluded. There is no rate limiting.
+Each address may make 240 requests a minute, 60 of them searches (`RATE_LIMIT_PER_MINUTE`, `RATE_LIMIT_SEARCH_PER_MINUTE`), counted per running process. A shelf holds up to 2,000 books. There are no accounts: a session ID is all that protects a shelf.
 
 ## License
 MIT - see LICENSE. The files in `backend/app/recommender/learned/trained`, the demo catalogue in `frontend/src/demo`, the reader counts in the starter catalogue and the evaluation fixture derive from [goodbooks-10k](https://github.com/zygmuntz/goodbooks-10k) and are CC BY-SA 4.0. `backend/training/README.md` lists every source and its licence.

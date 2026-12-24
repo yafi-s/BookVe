@@ -1,5 +1,7 @@
+import os
 from typing import Optional
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,8 +15,20 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api/v1"
     BACKEND_CORS_ORIGINS: str = "http://localhost:3000,http://localhost,http://127.0.0.1:3000"
 
-    MONGODB_URL: str = "mongodb://localhost:27017/bookve"
+    # MONGODB_URI is the name MongoDB Atlas gives it when it is connected to a Vercel project.
+    MONGODB_URL: str = Field(
+        "mongodb://localhost:27017/bookve", validation_alias=AliasChoices("MONGODB_URL", "MONGODB_URI")
+    )
     DATABASE_NAME: str = "bookve"
+
+    # On Vercel an instance is paused between requests, so nothing may be left running in the background, and the
+    # address of the caller comes from a header that Vercel sets itself and callers cannot forge.
+    SERVERLESS: bool = bool(os.environ.get("VERCEL"))
+
+    # Requests a minute from one address: all together, and those that reach Google Books.
+    RATE_LIMIT_PER_MINUTE: int = 240
+    RATE_LIMIT_SEARCH_PER_MINUTE: int = 60
+    MAX_SHELF: int = 2000
 
     # Book search. Works without a key, at Google's anonymous quota.
     GOOGLE_BOOKS_API_KEY: Optional[str] = None
